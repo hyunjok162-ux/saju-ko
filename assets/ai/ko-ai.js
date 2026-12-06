@@ -64,7 +64,9 @@ window.FPKO_CFG = window.FPKO_CFG || {
     loading: false,
     failed: false,
     err: "",
-    sections: null,   // { "1": "...", "2027": "..." }
+    sections: {},     // { "1": "...", "2027": "..." }
+    dead: {},         // 이 구획은 불러오기 실패 → 원래 내용을 펼친다
+    stale: {},        // 캐시가 있어도 새로 쓸 구획 (다시 쓰기)
     dockBusy: false
   };
 
@@ -312,7 +314,7 @@ window.FPKO_CFG = window.FPKO_CFG || {
   function cacheClear() {
     if (!S.key) return;
     try { sessionStorage.removeItem(CACHE + S.key); } catch (e) {}
-    S.sections = null;
+    S.sections = {};
   }
 
   /* ---- 6. 글 → HTML (모델 출력은 전부 escape 한다) -------------------- */
@@ -382,7 +384,6 @@ window.FPKO_CFG = window.FPKO_CFG || {
     slot.innerHTML = shell(slot.getAttribute("data-koai"),
       '<div class="koai-err"><b>고양이가 지금 자리를 비웠어.</b> ' +
       '해석은 못 썼지만 아래 계산 내용은 네 명식 그대로야. 잠시 뒤 <b>다시 쓰기</b>를 눌러봐.</div>', true);
-    unfold(true);
   }
 
   /* AI 해석이 없을 때는 원래 본문(표·계산)을 펼쳐 둔다 */
@@ -390,6 +391,12 @@ window.FPKO_CFG = window.FPKO_CFG || {
     var f = document.querySelectorAll("[data-koai-fold]");
     for (var i = 0; i < f.length; i++) f[i].open = !!open;
   }
+
+  /* 한 응답에는 구획이 여섯 개까지 들어간다. 응답 길이 한도(약 1,500토큰)에
+     걸려 뒤 구획이 잘리는 일이 없도록, 6장과 2027은 따로 부른다. */
+  var MAIN = ["1", "2", "3", "4", "5", "6"];
+
+  function inflight() { return S.inflight || (S.inflight = {}); }
 
   function fillSlots() {
     var slots = document.querySelectorAll("[data-koai]");
@@ -399,73 +406,74 @@ window.FPKO_CFG = window.FPKO_CFG || {
       unfold(true);
       return;
     }
+    var needMain = false, need2027 = false, anyDead = false;
     for (var i = 0; i < slots.length; i++) {
       var slot = slots[i], kind = slot.getAttribute("data-koai");
       var have = cacheGet(kind);
-      if (have) { paintText(slot, have); continue; }
-      if (S.failed) { paintErr(slot); continue; }
-      if (S.sections && !S.loading) { paintErr(slot); continue; }   // 답이 덜 왔다
+      if (have && !S.stale[kind]) { paintText(slot, have); continue; }
+      if (S.dead[kind]) { paintErr(slot); anyDead = true; continue; }
       paintWait(slot);
+      if (kind === "2027") need2027 = true; else needMain = true;
     }
-    if (!S.sections && !S.loading && !S.failed) request();
+    if (needMain) request(MAIN);
+    if (need2027) request(["2027"]);
+    /* 해석이 아예 없을 때만 원래 본문을 펼친다 (한 장만 실패하면 그 장만) */
+    if (anyDead && !document.querySelector('[data-koai][data-fpko-state="ok"]')) unfold(true);
   }
 
-  function request() {
+  /* kinds: 이번 응답에서 쓸 구획. 하나면 그 구획만 집중해서 쓴다. */
+  function request(kinds) {
+    kinds = kinds || MAIN;
+    var tag = kinds.length === 1 ? kinds[0] : "main";
+    if (inflight()[tag]) return;
     var ctx = buildContext();
     if (!ctx) return;
-    S.loading = true;
-    var user = "[명식]\n" + JSON.stringify(ctx, null, 1) + "\n\n" + ASK +
-               "\n\n이 명식으로 1~6과 2027 구획을 전부 써라. 표식 <<<1>>> … <<<2027>>> 을 정확히 지켜라.";
+    inflight()[tag] = true;
+
+    var guide = (kinds.length === 1 && kinds[0] === "2027")
+      ? ASK.replace(/^\[구획\][\s\S]*$/, "[구획]\n2027 = 2027년 한 해 총평: 그해 세운이 일간과 어떻게 맞물리는지, 상반기와 하반기 흐름, 2027년에 반드시 정리할 것 하나, 돈·일·관계를 각각 한 문장씩")
+      : ASK;
+    var meters = kinds.map(function (k) { return "<<<" + k + ">>>"; }).join(" ");
+    var budget = (kinds.length === 1) ? "3문단 380~450자" : "전체 2,000자 안";
+    var user = "[명식]\n" + JSON.stringify(ctx, null, 1) + "\n\n" + guide +
+               "\n\n아래 구획만 써라: " + meters +
+               "\n길이는 " + budget + ". 표식을 정확히 지켜라.";
+
     call(SYS, user).then(function (txt) {
       var sec = splitSections(txt);
       if (!sec) throw new Error("no markers");
-      S.sections = sec;
-      S.failed = false;
-      cacheSet(sec);
+      S.dead[tag] = false;
+      for (var k in sec) {
+        if (!sec[k]) continue;
+        /* 문장이 끝나지 않은 채 잘린 구획은 버린다 */
+        if (!/[.!?…"\'」』)\]]$/.test(String(sec[k]).trim())) continue;
+        S.sections[k] = sec[k];
+        S.stale[k] = false;
+      }
+      cacheSet(S.sections);
+      var got = false;
+      for (var q = 0; q < kinds.length; q++) if (S.sections[kinds[q]]) got = true;
+      if (!got) throw new Error("empty reply");
     }).catch(function (e) {
-      S.failed = true;
       S.err = String((e && e.message) || e);
-      S.sections = null;
+      for (var q = 0; q < kinds.length; q++) S.dead[kinds[q]] = true;
     }).then(function () {
-      S.loading = false;
+      inflight()[tag] = false;
       S.key = chartKey();
       fillSlots();
-      /* 새로 그려진 화면(모달 안쪽)에도 같은 결과를 붙인다 */
       setTimeout(fillSlots, 260);
-      /* 응답이 잘려 못 받은 구획은 한 번만 더 달라고 한다 */
-      var missing = [];
-      for (var q = 0; q < KINDS.length; q++) if (!S.sections || !S.sections[KINDS[q]]) missing.push(KINDS[q]);
-      if (S.sections && missing.length && missing.length < KINDS.length && !S.repaired) repair(missing);
     });
-  }
-
-  /* 잘린 구획만 다시 받아 합친다 (키가 있는 엔진에서는 거의 안 부른다) */
-  function repair(missing) {
-    S.repaired = true;
-    var ctx = buildContext();
-    if (!ctx) return;
-    var marks = missing.map(function (k) { return "<<<" + k + ">>>"; }).join(" ");
-    var user = "[명식]\n" + JSON.stringify(ctx, null, 1) + "\n\n" + ASK +
-               "\n\n아래 구획만 다시 써라. 다른 구획은 쓰지 마라: " + marks +
-               "\n각 구획은 2문단, 전체 700자 안.";
-    call(SYS, user).then(function (txt) {
-      var sec = splitSections(txt);
-      if (!sec) return;
-      for (var k in sec) if (sec[k]) S.sections[k] = sec[k];
-      cacheSet(S.sections);
-      fillSlots();
-    }).catch(function () {});
   }
 
   function retry() {
     if (!chart() || !ENDPOINT) return;
     cacheClear();
     S.key = chartKey();
-    S.failed = false;
     S.err = "";
-    S.sections = null;
-    S.loading = false;
-    S.repaired = false;
+    S.sections = {};
+    S.dead = {};
+    S.stale = {};
+    S.inflight = {};
     var slots = document.querySelectorAll("[data-koai]");
     for (var i = 0; i < slots.length; i++) slots[i].setAttribute("data-fpko-state", "");
     foldClosed();
@@ -514,10 +522,10 @@ window.FPKO_CFG = window.FPKO_CFG || {
     config: CFG,
     context: buildContext,
     sections: function () { return S.sections; },
-    state: function () { return { key: S.key, loading: S.loading, failed: S.failed, err: S.err }; },
+    state: function () { return { key: S.key, inflight: Object.keys(S.inflight || {}), dead: S.dead, err: S.err }; },
     attach: function () {
       var k = chartKey();
-      if (k !== S.key) { S.key = k; S.sections = null; S.failed = false; S.loading = false; S.repaired = false; }
+      if (k !== S.key) { S.key = k; S.sections = {}; S.dead = {}; S.stale = {}; S.inflight = {}; }
       fillSlots();
     },
     fill: fillSlots,
@@ -537,7 +545,7 @@ window.FPKO_CFG = window.FPKO_CFG || {
         t = 0;
         if (document.querySelector("[data-koai]")) {
           var k = chartKey();
-          if (k !== S.key) { S.key = k; S.sections = null; S.failed = false; S.loading = false; S.repaired = false; }
+          if (k !== S.key) { S.key = k; S.sections = {}; S.dead = {}; S.stale = {}; S.inflight = {}; }
           fillSlots();
         }
       }, 220);
