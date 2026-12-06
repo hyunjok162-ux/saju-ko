@@ -380,6 +380,7 @@ window.FPKO_CFG = window.FPKO_CFG || {
     unfold();
   }
   function paintErr(slot) {
+    if (slot.getAttribute("data-fpko-state") === "err") return;   // 같은 화면을 다시 그리지 않는다
     slot.setAttribute("data-fpko-state", "err");
     slot.innerHTML = shell(slot.getAttribute("data-koai"),
       '<div class="koai-err"><b>고양이가 지금 자리를 비웠어.</b> ' +
@@ -457,6 +458,8 @@ window.FPKO_CFG = window.FPKO_CFG || {
     }).catch(function (e) {
       S.err = String((e && e.message) || e);
       for (var q = 0; q < kinds.length; q++) S.dead[kinds[q]] = true;
+      /* 해석이 아예 없으면 원래 계산 본문을 펼쳐서라도 보여준다 */
+      if (!S.sections[kinds[0]]) unfold(true);
     }).then(function () {
       inflight()[tag] = false;
       S.key = chartKey();
