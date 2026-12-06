@@ -6129,6 +6129,7 @@ body.fp-panel-dream #fp-dream-card { display: block !important; }
 </style>
 <!-- FP27:FPPANELS_CSS:END -->
 <link rel="stylesheet" href="assets/ko/ko-free.css">
+<link rel="stylesheet" href="assets/ai/ko-ai.css">
 <script src="assets/ko/ko-free.js"></script>
 </head>
 
@@ -49326,8 +49327,11 @@ function fillDemoData() {
         html += '<section class="fp-pane' + (i === 1 ? ' active' : '') + '" data-pane="' + i + '">' +
           '<div class="fp-chap-head"><span class="fp-chap-tag">' + head[0] + '</span>' +
           '<h3 class="fp-chap-title">' + head[1] + '</h3></div>' +
+          (i <= 6 ? '<div class="koai-slot" data-koai="' + i + '"></div>' : '') +
           fpChapterTldr(i, C) +
-          paneBody[i] +
+          (i <= 6
+            ? '<details class="fp-koai-fold" data-koai-fold><summary>계산 근거와 세부 표 보기</summary><div class="fp-koai-fold-in">' + paneBody[i] + '</div></details>'
+            : paneBody[i]) +
           fpLanding(i, C) +
           '<div class="fp-pane-foot">' +
             (i > 1 ? '<button type="button" class="fp-navbtn" onclick="fpDossierTab(' + (i - 1) + ')">‹ ' + FPK('Chapter ' + (i - 1), (i - 1) + '장') + '</button>' : '') +
@@ -49354,7 +49358,12 @@ function fillDemoData() {
       const m = modules[num] || modules[1];
       document.getElementById('modal-title').innerText = m.title;
       document.getElementById('modal-tag').innerText = m.tag;
-      document.getElementById('modal-content-area').innerHTML = m.body;
+      const nn = Number(num);
+      document.getElementById('modal-content-area').innerHTML =
+        (nn >= 1 && nn <= 5)
+          ? '<div class="koai-slot" data-koai="' + nn + '"></div>' +
+            '<details class="fp-koai-fold" data-koai-fold><summary>계산 근거와 세부 표 보기</summary><div class="fp-koai-fold-in">' + m.body + '</div></details>'
+          : m.body;
       tradifyTree(document.getElementById('modal-content-area'));
       document.getElementById('report-modal').style.display = 'block';
       document.getElementById('report-modal').scrollTo(0, 0);
@@ -50525,6 +50534,7 @@ function fp27RenderInto(target) {
   h += "</div>";
   h += '<div class="fp27-toc">' + FP27_COPY.contents.map(function (x) { return "<span>" + x + "</span>"; }).join("") + "</div>";
   h += "</div>";
+  h += '<div class="koai-slot" data-koai="2027"></div>';
   h += fp27HtmlGlance(R);
   h += fp27HtmlYear(R);
   h += fp27HtmlMonths(R);
@@ -59844,6 +59854,25 @@ window.addEventListener("hashchange", function () { try { fpuxToolStart(); } cat
       }
     }
     var key = pickAsk(text);
+    /* 고양이가 네 명식으로 직접 답한다. 명식이 없거나 AI 층이 꺼져 있으면
+       원래의 준비된 대답으로 넘긴다. */
+    if (window.FPKO && window.FPKO.dockTurn) {
+      var chipBox = el("fp-dock-chips");
+      busy = true;
+      if (chipBox) chipBox.classList.add("is-busy");
+      var took = window.FPKO.dockTurn(text, key, {
+        me: addMe,
+        cat: addCat,
+        typing: typingBubble,
+        done: function () {
+          busy = false;
+          if (chipBox) chipBox.classList.remove("is-busy");
+        }
+      });
+      if (took) return;
+      busy = false;
+      if (chipBox) chipBox.classList.remove("is-busy");
+    }
     run(specFor(key, text), text, false);
   }
 
@@ -61503,6 +61532,7 @@ window.addEventListener("hashchange", function () { try { fpuxToolStart(); } cat
 </script>
 <!-- FP27:FPPANELS_JS:END -->
 <script src="assets/i18n/i18n-ko.js"></script>
+<script src="assets/ai/ko-ai.js"></script>
 </body>
 
 </html>
