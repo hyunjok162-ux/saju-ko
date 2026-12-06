@@ -2534,8 +2534,8 @@ function updateVolumeCards() {
   setV("dyn-card-1-sub", "핵심 엔진 · 일간 " + (STEM_KO[dm] || dm));
 
   setV("dyn-card-2-desc", cd
-    ? "지금은 <strong>" + cd.gz + "</strong> 대운(" + cd.sYear + "–" + cd.eYear + " · " + cd.sAge + "–" + cd.eAge + "세)입니다. 이어지는 2026–2031년 흐름을 일간 " + dm + "에 견줘 한 해씩 채점했습니다."
-    : "십 년 대운과 2026–2031년 흐름을 일간 " + dm + "에 견줘 채점했습니다.");
+    ? "지금은 <strong>" + cd.gz + "</strong> 대운(" + cd.sYear + "–" + cd.eYear + " · " + cd.sAge + "–" + cd.eAge + "세)입니다. 이어지는 2026–2031년 흐름을 일간 " + (STEM_KO[dm] || dm) + "에 견줘 한 해씩 채점했습니다."
+    : "십 년 대운과 2026–2031년 흐름을 일간 " + (STEM_KO[dm] || dm) + "에 견줘 채점했습니다.");
   setV("dyn-card-2-sub", cd ? (cd.gz + " 대운 · 연도별 가이드") : "대운 · 연도별 가이드");
 
   setV("dyn-card-3-desc", gKo + "을 돈으로 읽으면 — 재성 " + elK(wealthEl) + " " + (pcts[wealthEl] || 0) + "%, 식상 " + elK(outputEl) + " " + (pcts[outputEl] || 0) + "%, 관성 " + elK(officerEl) + " " + (pcts[officerEl] || 0) + "%, 균형을 잡는 오행은 " + elK(yongElem) + ".");
@@ -3089,14 +3089,15 @@ function runSajuFreeCalculations(y, m, d, h, mi, noTime) {
         const isCurrent = (2026 >= sYear && 2026 <= eYear);
         if (isCurrent) window.ACTIVE_CHART_RESULT.currentDaYun = { gz: gz, sAge: sAge, eAge: eAge, sYear: sYear, eYear: eYear };
         const stemChar = gz[0];
-        const elemName = STEM_ELEMENT_MAP[stemChar] || "";
-        const tgLabel = (typeof STEM_TG !== "undefined" && STEM_TG[stemChar]) ? STEM_TG[stemChar] : "Decade";
+        const ELKO2 = { Wood: "목", Fire: "화", Earth: "토", Metal: "금", Water: "수" };
+        const elemName = ELKO2[STEM_ELEMENT_MAP[stemChar]] || STEM_ELEMENT_MAP[stemChar] || "";
+        const tgLabel = (typeof STEM_TG !== "undefined" && STEM_TG[stemChar]) ? STEM_TG[stemChar] : "대운";
         return `
           <div class="daewun-card" style="${isCurrent ? 'border-color: var(--gold); box-shadow: 0 0 12px rgba(245,158,11,0.35);' : ''}">
-            <div class="dc-age">${sYear}–${eYear} · Ages ${sAge}–${eAge}${isCurrent ? ' (CURRENT)' : ''}</div>
+            <div class="dc-age">${sYear}–${eYear} · ${sAge}–${eAge}세${isCurrent ? ' (지금)' : ''}</div>
             <div class="dc-title">${gz} ${elemName}</div>
             <span class="dc-badge ${idx < 2 ? 'db-green' : (isCurrent ? 'db-gold' : 'db-purple')}">
-              ${isCurrent ? '⭐ Active Decadal Epoch' : (window.FP_CAT ? FP_CAT.tg(tgLabel) : tgLabel)}
+              ${isCurrent ? '⭐ 지금의 대운' : (window.FP_CAT ? FP_CAT.tg(tgLabel) : tgLabel)}
             </span>
           </div>
         `;
