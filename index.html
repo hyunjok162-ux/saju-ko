@@ -2247,6 +2247,9 @@ function plainText(s) {
 }
 
 function tradifyTree(root) {
+  /* 한국어판: 한자를 로마자 영어로 바꾸고 괄호 병기를 지우는 처리는 영어 독자를 위한 것이라
+     한국어 화면에서는 오히려 글자를 망친다(偏財 → Side Money, (戌) 삭제). 건너뛴다. */
+  if (window.__KO_FREE || document.documentElement.lang === 'ko') return;
   try {
     const host = root || document.body;
     if (!host) return;
