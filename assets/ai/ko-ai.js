@@ -118,9 +118,10 @@ window.FPKO_CFG = window.FPKO_CFG || {
 
     var hits = [];
     var rel = (C.relations && C.relations.hits) || [];
+    var pkey = function (k) { return k === "hour" ? "time" : k; };
     for (var i = 0; i < rel.length; i++) {
       var h = rel[i];
-      var a = P[h.a] || {}, b = P[h.b] || {};
+      var a = P[pkey(h.a)] || {}, b = P[pkey(h.b)] || {};
       hits.push((POS_KO[h.a] || h.a) + " " + (BR_KO[a.zhi] || "") + " ↔ " +
                 (POS_KO[h.b] || h.b) + " " + (BR_KO[b.zhi] || "") + " : " + (REL_KO[h.type] || h.type));
     }
@@ -132,10 +133,11 @@ window.FPKO_CFG = window.FPKO_CFG || {
     var cd = C.currentDaYun || null;
     var out = {
       생년월일시: C.y + "-" + (C.m < 10 ? "0" : "") + C.m + "-" + (C.d < 10 ? "0" : "") + C.d + " " +
-                  (C.h < 10 ? "0" : "") + C.h + ":" + (C.mi < 10 ? "0" : "") + C.mi,
+                  (C.h < 10 ? "0" : "") + C.h + ":" + (C.mi < 10 ? "0" : "") + C.mi +
+                  (solarText() ? " (입력 시각 · 진태양시로는 " + solarText() + ")" : ""),
+      성별: (typeof fpActiveGender === "function") ? (fpActiveGender() === "F" ? "여성" : "남성") : "",
       출생도시: (typeof currentCityKey !== "undefined" && currentCityKey) ? currentCityKey : "서울",
-      진태양시: solarText() || "보정 적용",
-      기둥: {
+      진태양시: solarText() || "보정 적용",      기둥: {
         년주: pillarKo(P.year), 월주: pillarKo(P.month), 일주: pillarKo(P.day), 시주: pillarKo(P.time)
       },
       십성: {

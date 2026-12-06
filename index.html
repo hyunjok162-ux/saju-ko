@@ -3065,8 +3065,7 @@ function runSajuFreeCalculations(y, m, d, h, mi, noTime) {
 
   // 7.5 Update Dashboard 10-Year DaYun Timeline Scroll & Gender Direction
   try {
-    const activeGB = document.querySelector('.gender-btn.active');
-    const isFem = activeGB ? activeGB.innerText.includes('Female') : true;
+    const isFem = (typeof fpIsFemale === 'function') ? fpIsFemale() : true;
     const yun = ec.getYun(isFem ? 0 : 1);
     const dNum = yun.getStartYear() + (yun.getStartMonth() >= 6 ? 1 : 0);
     const bYear = parseInt(y, 10) || 1983;
@@ -4448,7 +4447,7 @@ function getDynamicChapters() {
   let daYunHtml = "";
   try {
     const activeGBtn = document.querySelector('.gender-btn.active');
-    const isFemale = activeGBtn ? activeGBtn.innerText.includes('Female') : true;
+    const isFemale = (typeof fpIsFemale === 'function') ? fpIsFemale() : true;
     const theYun = C.ec.getYun(isFemale ? 0 : 1);
     const dNum = theYun.getStartYear() + (theYun.getStartMonth() >= 6 ? 1 : 0);
     const bYear = parseInt(document.getElementById('byear')?.value || "1983", 10);
@@ -4475,7 +4474,7 @@ function getDynamicChapters() {
   let activeMajorCycleGz = "";
   try {
     const actGB = document.querySelector('.gender-btn.active');
-    const isFemChart = actGB ? actGB.innerText.includes('Female') : true;
+    const isFemChart = (typeof fpIsFemale === 'function') ? fpIsFemale() : true;
     const yList = C.ec.getYun(isFemChart ? 0 : 1).getDaYun().filter(d => d.getGanZhi() !== "");
     const theY = C.ec.getYun(isFemChart ? 0 : 1);
     const dNum = theY.getStartYear() + (theY.getStartMonth() >= 6 ? 1 : 0);
@@ -6131,6 +6130,32 @@ body.fp-panel-dream #fp-dream-card { display: block !important; }
 <link rel="stylesheet" href="assets/ko/ko-free.css">
 <link rel="stylesheet" href="assets/ai/ko-ai.css">
 <script src="assets/ko/ko-free.js"></script>
+<script id="fp-gender-fix">
+/* 성별은 버튼 글자가 아니라 data-g 로 읽는다. 한국어판에서 버튼 글자가
+   '여성'/'남성'으로 번역되면 innerText 로는 Female 을 찾을 수 없어, 대운
+   방향이 한쪽(역행)으로 고정되던 문제를 막는다. */
+function fpTagGenderButtons() {
+  var bs = document.querySelectorAll('.gender-btn');
+  for (var i = 0; i < bs.length; i++) {
+    var t = String(bs[i].innerText || bs[i].textContent || '').trim();
+    if (/여성|female|woman/i.test(t)) bs[i].setAttribute('data-g', 'F');
+    else if (/남성|male|man/i.test(t)) bs[i].setAttribute('data-g', 'M');
+    else if (!bs[i].getAttribute('data-g')) bs[i].setAttribute('data-g', i === 0 ? 'F' : 'M');
+  }
+}
+function fpActiveGender() {
+  try { fpTagGenderButtons(); } catch (e) {}
+  var b = document.querySelector('.gender-btn.active');
+  if (!b) return 'F';
+  var g = b.getAttribute('data-g');
+  if (g === 'F' || g === 'M') return g;
+  var t = String(b.innerText || b.textContent || '').trim();
+  if (/female|여성|woman/i.test(t)) return 'F';
+  if (/male|남성|man/i.test(t)) return 'M';
+  return 'F';
+}
+function fpIsFemale() { return fpActiveGender() === 'F'; }
+</script>
 </head>
 
 <body>
@@ -47563,7 +47588,7 @@ function fprvFloatJump() {
       let activeCycleGz = "";
       try {
         const actGB = document.querySelector('.gender-btn.active');
-        const isFemChart = actGB ? actGB.innerText.includes('Female') : true;
+        const isFemChart = (typeof fpIsFemale === 'function') ? fpIsFemale() : true;
         const yList = window.ACTIVE_CHART_RESULT?.ec?.getYun(isFemChart ? 0 : 1)?.getDaYun()?.filter(d => d.getGanZhi() !== "") || [];
         const actYun = window.ACTIVE_CHART_RESULT?.ec?.getYun(isFemChart ? 0 : 1);
         const dNum = actYun ? (actYun.getStartYear() + (actYun.getStartMonth() >= 6 ? 1 : 0)) : 8;
@@ -49864,7 +49889,7 @@ function fp27Chart() {
 function fp27DaYun(C) {
   try {
     const gb = document.querySelector(".gender-btn.active");
-    const isFem = gb ? gb.innerText.indexOf("Female") >= 0 : true;
+    const isFem = (typeof fpIsFemale === 'function') ? fpIsFemale() : true;
     const yun = C.ec.getYun(isFem ? 0 : 1);
     const startAge = yun.getStartYear() + (yun.getStartMonth() >= 6 ? 1 : 0);
     const bYear = parseInt(C.y, 10) || 1983;
