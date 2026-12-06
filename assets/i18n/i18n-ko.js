@@ -230,12 +230,63 @@
     return null;
   }
 
+
+  /* ---- 마지막 손질: 기계 번역의 흔적과 남은 영어를 한국어 문장으로 고친다 ---- */
+  var KO_GLOSSARY = [
+    [/\bYang Water\b/g, "임수(壬水)"], [/\bYin Water\b/g, "계수(癸水)"],
+    [/\bYang Wood\b/g, "갑목(甲木)"], [/\bYin Wood\b/g, "을목(乙木)"],
+    [/\bYang Fire\b/g, "병화(丙火)"], [/\bYin Fire\b/g, "정화(丁火)"],
+    [/\bYang Earth\b/g, "무토(戊土)"], [/\bYin Earth\b/g, "기토(己土)"],
+    [/\bYang Metal\b/g, "경금(庚金)"], [/\bYin Metal\b/g, "신금(辛金)"],
+    [/\bSide Money\b/g, "편재(偏財)"], [/\bEarned Money\b/g, "정재(正財)"],
+    [/\bEasy Talent\b/g, "식신(食神)"], [/\bSharp Tongue\b/g, "상관(傷官)"],
+    [/\bOdd Talent\b/g, "편인(偏印)"], [/\bRival\b/g, "겁재(劫財)"],
+    [/\bCompanion\b/g, "비견(比肩)"], [/\bPressure\b/g, "편관(七殺)"],
+    [/\bDuty\b/g, "정관(正官)"], [/\bSupport\b/g, "정인(正印)"],
+    [/\bTaking the reins\b/g, "관대(冠帶)"], [/\bFull strength\b/g, "제왕(帝旺)"],
+    [/\bPrime Seat\b/g, "건록(建祿)"], [/\bGrowing\b/g, "양(養)"],
+    [/\bLow fuel under pressure\b/g, "압박 속에서 연료가 바닥난 상태"],
+    [/\bcore element\b/g, "일간"], [/\bDay Master\b/g, "일간"],
+    [/\bsteady money\b/g, "꾸준한 돈"],
+    [/\bNatural fitination\b/gi, "천생연분"], [/\bnatural fitination\b/g, "천생연분"]
+  ];
+  var KO_FIXES = [
+    [/\uFFFD/g, ""],
+    [/\$9\.99/gi, "무료"], [/\$2\.99/gi, "무료"], [/\$1\.99/gi, "무료"],
+    [/무료 once/gi, "1회 무료"], [/무료 one-time/gi, "1회 결제"],
+    [/FULL READING · 무료 ONCE/gi, "전체 리딩 · 지금은 무료"],
+    [/Six chapters · 10 pages · 무료 once/gi, "여섯 장 · 열 쪽 · 지금은 무료"],
+    [/무료 once · 30-day refund · no subscription/gi, "1회 결제 · 30일 환불 · 구독 없음"],
+    [/The 2027 forecast is 무료/gi, "2027년 운세는 무료다"],
+    [/See the 무료 reading/gi, "무료로 풀이 보기"],
+    [/Pay 무료 · Unlock/gi, "무료로 열기 · 열기"],
+    [/Pay 무료/gi, "무료로 열기"],
+    [/무료 · Unlock the Full 10-Page Report/gi, "무료 · 열 쪽 리포트 열기"],
+    [/Unlock My Full Reading — 무료/gi, "전체 리딩 무료로 열기"],
+    [/\bFULL READING\b/g, "전체 리딩"],
+    [/\bFree for a limited time\b/gi, "기간 한정 무료"],
+    [/([가-힣])(은|는|한|인|던|온|든)이(?=[?.,!~]|$)/g, "$1$2가"],
+    [/([가-힣])(으로)이(?=[?.,!]|$)/g, "$1로가"],
+    [/\s*,\s*무료\s*$/g, ", 무료"],
+    [/\s{2,}/g, " "]
+  ];
+
+  function koPolish(s) {
+    if (!s) return s;
+    s = s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "");
+    s = s.replace(/\u0000(\d+)\u0000/g, "");
+    for (var g = 0; g < KO_GLOSSARY.length; g++) s = s.replace(KO_GLOSSARY[g][0], KO_GLOSSARY[g][1]);
+    for (var f = 0; f < KO_FIXES.length; f++) s = s.replace(KO_FIXES[f][0], KO_FIXES[f][1]);
+    return s;
+  }
+
   function tidy(s) {
     s = s.replace(/\s{2,}/g, " ").replace(/\s+([,.;:!?%)\]])/g, "$1").replace(/([(\[])\s+/g, "$1");
     if (current === "ko") {
       s = s.replace(/있은/g, "있는").replace(/없은/g, "없는").replace(/\s+때문에\s+/g, " 때문에 ");
       s = s.replace(/\s+([,.;:!?%)\]])(?=[\s]|$)/g, "$1");
       s = koreanParticles(s);
+      s = koPolish(s);
     }
     return s.trim() ? s : "";
   }

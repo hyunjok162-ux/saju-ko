@@ -2474,10 +2474,11 @@ function describeDayMonthRelation(P) {
   const dz = P.day.zhi, mz = P.month.zhi;
   if (!dz || !mz || dz === "—") return "";
   const fwd = dz + mz, rev = mz + dz;
-  if (RI_CHONG.indexOf(fwd) >= 0 || RI_CHONG.indexOf(rev) >= 0) return ", which is in a sudden-shift pattern with the career seat — the private and public sides compete for the same hours";
-  if (RI_HE.indexOf(fwd) >= 0 || RI_HE.indexOf(rev) >= 0) return ", which forms a supportive bond with the career seat — partnership and duty tend to reinforce each other";
-  if (RI_HAI.indexOf(fwd) >= 0 || RI_HAI.indexOf(rev) >= 0) return ", which forms a hidden-drain pattern with the career seat — unspoken expectations are the usual blind spot";
-  return ", with no sudden-shift pattern against the career seat";
+  const KO = !!(window.__KO_FREE || document.documentElement.lang === 'ko');
+  if (RI_CHONG.indexOf(fwd) >= 0 || RI_CHONG.indexOf(rev) >= 0) return KO ? "입니다. 직업궁과 급변으로 부딪히니, 사생활과 공적인 일이 같은 시간을 두고 싸웁니다" : ", which is in a sudden-shift pattern with the career seat — the private and public sides compete for the same hours";
+  if (RI_HE.indexOf(fwd) >= 0 || RI_HE.indexOf(rev) >= 0) return KO ? "입니다. 직업궁과 합을 이루니, 동업과 의무가 서로를 밀어줍니다" : ", which forms a supportive bond with the career seat — partnership and duty tend to reinforce each other";
+  if (RI_HAI.indexOf(fwd) >= 0 || RI_HAI.indexOf(rev) >= 0) return KO ? "입니다. 직업궁과 해(害)를 이루니, 말하지 않은 기대가 늘 복병입니다" : ", which forms a hidden-drain pattern with the career seat — unspoken expectations are the usual blind spot";
+  return KO ? "입니다. 직업궁과 부딪히는 급변은 없습니다" : ", with no sudden-shift pattern against the career seat";
 }
 
 function updateVolumeCards() {
@@ -2512,26 +2513,34 @@ function updateVolumeCards() {
   const rels = C.relations;
   const nHits = rels && rels.hits ? rels.hits.length : 0;
 
-  setV("dyn-card-1-desc", "core element <strong>" + dm + "</strong> " + ((DM_PROFILES[dm] && DM_PROFILES[dm].name) || "") + " · " + g.en + " (" + g.hanja + ") · " + dom[0] + " dominant at " + dom[1] + "%" + (stars.length ? " · " + stars.join(" · ") : "") + ".");
-  setV("dyn-card-1-sub", g.en + " & core element " + dm);
+  const ELKO = { Wood: "목", Fire: "화", Earth: "토", Metal: "금", Water: "수" };
+  const HZ = { Wood: "木", Fire: "火", Earth: "土", Metal: "金", Water: "水" };
+  const elK = e => (ELKO[e] || e) + "(" + (HZ[e] || e) + ")";
+  const branchKo = z => z + "(" + (BR_EN[z] || z) + ")";
+  const starKo = stars.map(function (s2) {
+    return s2.replace("Commanding Chief", "괴강(魁罡)").replace("Canopy Star", "화개(華蓋)").replace("Noble Star", "천을귀인(天乙貴人)").replace(/\s+/g, " ").trim();
+  });
+
+  setV("dyn-card-1-desc", "일간 <strong>" + dm + "</strong> " + elK(dmElem) + " · " + g.en + " (" + g.hanja + ") · " + elK(dom[0]) + " " + dom[1] + "%로 가장 강함" + (starKo.length ? " · " + starKo.join(" · ") : "") + ".");
+  setV("dyn-card-1-sub", "핵심 엔진 · 일간 " + dm + " " + elK(dmElem));
 
   setV("dyn-card-2-desc", cd
-    ? "Current epoch <strong>" + cd.gz + "</strong> (" + cd.sYear + "–" + cd.eYear + " · ages " + cd.sAge + "–" + cd.eAge + "), then the 2026–2031 annual timeline scored against core element " + dm + "."
-    : "Your ten-year cycles and the 2026–2031 annual timeline, scored against core element " + dm + ".");
-  setV("dyn-card-2-sub", cd ? (cd.gz + " Decadal Epoch & Annual Guide") : "Decadal Epoch & Annual Guide");
+    ? "지금은 <strong>" + cd.gz + "</strong> 대운(" + cd.sYear + "–" + cd.eYear + " · " + cd.sAge + "–" + cd.eAge + "세)입니다. 이어지는 2026–2031년 흐름을 일간 " + dm + "에 견줘 한 해씩 채점했습니다."
+    : "십 년 대운과 2026–2031년 흐름을 일간 " + dm + "에 견줘 채점했습니다.");
+  setV("dyn-card-2-sub", cd ? (cd.gz + " 대운 · 연도별 가이드") : "대운 · 연도별 가이드");
 
-  setV("dyn-card-3-desc", g.en + " read for money: wealth element " + wealthEl + " at " + (pcts[wealthEl] || 0) + "%, output " + outputEl + " at " + (pcts[outputEl] || 0) + "%, officer pressure " + officerEl + " at " + (pcts[officerEl] || 0) + "%, with " + yongElem + " as the balancing element.");
-  setV("dyn-card-3-sub", wealthEl + " Wealth & " + yongElem + " Remedy");
+  setV("dyn-card-3-desc", g.en + "을 돈으로 읽으면 — 재성 " + elK(wealthEl) + " " + (pcts[wealthEl] || 0) + "%, 식상 " + elK(outputEl) + " " + (pcts[outputEl] || 0) + "%, 관성 " + elK(officerEl) + " " + (pcts[officerEl] || 0) + "%, 균형을 잡는 오행은 " + elK(yongElem) + ".");
+  setV("dyn-card-3-sub", elK(wealthEl) + " 재물 · " + elK(yongElem) + " 처방");
 
-  setV("dyn-card-4-desc", "Spouse seat on <strong>" + P.day.zhi + " " + (BR_EN[P.day.zhi] || P.day.zhi) + "</strong>" + describeDayMonthRelation(P) + ". Partner dynamics, family boundaries and the months friction is likely.");
-  setV("dyn-card-4-sub", "Love Seat " + P.day.zhi + " & Boundary Protocols");
+  setV("dyn-card-4-desc", "배우자궁은 <strong>" + branchKo(P.day.zhi) + "</strong>" + describeDayMonthRelation(P) + ". 상대의 기질, 가족 경계, 마찰이 터지는 달까지 여기서 갈립니다.");
+  setV("dyn-card-4-sub", "사랑 · 배우자궁 " + branchKo(P.day.zhi) + " · 경계 규칙");
 
-  const yongLabel = (yongElem === weak[0]) ? (yongElem + " at " + (pcts[yongElem] || 0) + "% (the missing element)") : (yongElem + " at " + (pcts[yongElem] || 0) + "%");
-  setV("dyn-card-5-desc", P.month.zhi + " month climate · remedy " + yongLabel + " · weakest element " + weak[0] + " at " + weak[1] + "% — the daily regimen that rebalances this chart.");
-  setV("dyn-card-5-sub", yongElem + " Regimen & " + weak[0] + " Replenishment");
+  const yongLabel = (yongElem === weak[0]) ? (elK(yongElem) + " " + (pcts[yongElem] || 0) + "% (부족한 오행)") : (elK(yongElem) + " " + (pcts[yongElem] || 0) + "%");
+  setV("dyn-card-5-desc", branchKo(P.month.zhi) + "월 기후 · 보충 오행 " + yongLabel + " · 가장 얇은 오행 " + elK(weak[0]) + " " + weak[1] + "% — 이 명식을 매일 다시 맞추는 루틴.");
+  setV("dyn-card-5-sub", elK(yongElem) + " 처방 · " + elK(weak[0]) + " 보충");
 
-  setV("dyn-card-6-desc", "A live 365-day calendar of power days and sudden-shift-free windows, filtered by your branches " + zhis.filter(z => z && z !== "—").join("·") + (nHits ? " and the " + nHits + " watch-out pattern" + (nHits > 1 ? "s" : "") + " found in your chart." : " (no sudden shift, repeat friction or weak joint found)."));
-  setV("dyn-card-6-sub", "365-Day Calendar \u2014 Sudden Shifts Flagged");
+  setV("dyn-card-6-desc", "365일 달력 — 힘이 실리는 날과 급변이 없는 구간을, 네 지지 " + zhis.filter(z => z && z !== "—").join("·") + (nHits ? "와 이 명식에서 찾은 급변 패턴 " + nHits + "개로 걸러 보여줍니다." : "로 걸러 보여줍니다 (급변·반복 마찰·약한 연결 없음)."));
+  setV("dyn-card-6-sub", "365일 달력 — 급변 표시");
 }
 
 // ===== Sample report preview modal =====
@@ -6322,10 +6331,10 @@ body.fp-panel-dream #fp-dream-card { display: block !important; }
     <div class="fh-tips" id="fh-tips"></div>
 
     <div class="fh-lock">
-      <div class="fh-lock-k">🔒 THE REST OF YOUR HEALTH CHAPTER</div>
+      <div class="fh-lock-k">건강 장의 나머지</div>
       <p>Your sleep pattern, the months your energy actually dips, what your body does under pressure, and the 365-day calendar of good days — all read from this same chart.</p>
-      <button type="button" class="fh-cta" onclick="openFullDossier()">Unlock the 6-Chapter Full Reading — $9.99</button>
-      <div class="fh-lock-alt">or <a href="javascript:void(0)" onclick="fpMenuOpen('y2027')">2027 health, month by month — $2.99</a></div>
+      <button type="button" class="fh-cta" onclick="openFullDossier()">6장 전체 리딩 열기 — 무료</button>
+      <div class="fh-lock-alt">or <a href="javascript:void(0)" onclick="fpMenuOpen('y2027')">2027년 건강, 달마다 — 무료</a></div>
     </div>
 
     <div class="fh-disclaim">For entertainment and self-reflection — a wellness insight from classical saju, not medical advice. For anything physical or urgent, see a doctor.</div>
@@ -6449,7 +6458,7 @@ body.fp-panel-dream #fp-dream-card { display: block !important; }
         <div style="font-size: 10.5px; line-height: 1.6; color: #cbd5e1;">• Your 4 pillars &amp; five-element weights<br>• core element &amp; structure summary<br>• All 5 discovery tools<br>• 2027 yearly preview</div>
       </div>
       <div style="background: linear-gradient(150deg, rgba(245,158,11,0.16), rgba(15,20,36,0.9)); border: 2px solid var(--gold); border-radius: 12px; padding: 11px 10px;">
-        <div style="font-size: 9.5px; font-weight: 900; letter-spacing: 1px; color: var(--gold);">FULL READING · US$9.99 ONCE</div>
+        <div style="font-size: 9.5px; font-weight: 900; letter-spacing: 1px; color: var(--gold);">전체 리딩 · 지금은 전부 무료</div>
         <div style="font-size: 12.5px; font-weight: 900; color: #fff; margin: 3px 0 6px; line-height: 1.3;">6-Chapter Full Reading</div>
         <div style="font-size: 10.5px; line-height: 1.6; color: #e2e8f0;">• All 6 chapters (10 pages) for your chart<br>• Interactive 365-day auspicious calendar<br>• Career, love, health &amp; timing<br>• Reopen anytime from this browser</div>
       </div>
@@ -6697,7 +6706,7 @@ body.fp-panel-dream #fp-dream-card { display: block !important; }
       <div class="field">
         <label>Birth City & Country</label>
         <div style="position: relative;">
-          <input type="text" id="city-search" placeholder="Type or tap to pick a city — e.g. Seoul, Boston, Osaka" autocomplete="off" onfocus="showCityDropdown(this.value)" oninput="handleCityInput(this.value); showCityDropdown(this.value)" onchange="handleCityInput(this.value)" style="width: 100%; padding: 11px 12px; font-size: 13px; font-weight: 700;">
+          <input type="text" id="city-search" placeholder="도시를 입력하거나 눌러서 고르세요 — 예: 서울, 부산, 도쿄" autocomplete="off" onfocus="showCityDropdown(this.value)" oninput="handleCityInput(this.value); showCityDropdown(this.value)" onchange="handleCityInput(this.value)" style="width: 100%; padding: 11px 12px; font-size: 13px; font-weight: 700;">
           <div id="city-dropdown" style="display: none; position: absolute; left: 0; right: 0; top: 100%; margin-top: 4px; max-height: 240px; overflow-y: auto; background: #0f172a; border: 1px solid rgba(245,158,11,0.45); border-radius: 10px; box-shadow: 0 14px 35px rgba(0,0,0,0.65); z-index: 9999; flex-direction: column;"></div>
         </div>
         <div id="city-hint" style="font-size: 10.5px; color: #94a3b8; line-height: 1.5; margin-top: 6px;">Pick a city from the list — that is all most people need.</div>
@@ -7241,7 +7250,7 @@ else fpShelfSync();
             <div class="fp-chat-av"><img src="./assets/img_04.webp" alt="The Cat Oracle" width="30" height="30" loading="lazy" decoding="async"></div>
             <div class="fp-chat-main">
               <div class="fp-chat-who"><b>The Cat Oracle</b><i>· one more thing</i></div>
-              <div class="fp-chat-bub is-lock">🔒 Before you go: 2027 charges your blind spot in one month and pays you in another. I know both names — US$2.99.</div>
+              <div class="fp-chat-bub is-lock">2027년은 한 달에 네 사각지대를 청구하고, 다른 달에 갚아준다. 두 달 이름 다 알고 있다.</div>
             </div>
           </div>
           <div class="fp-conv-hook" id="exposed-hook">
@@ -7705,7 +7714,7 @@ else fpShelfSync();
 
     <div class="sec-head" data-fp-cats="full" style="margin-top: 36px;">
       <h2 style="color: var(--gold);">📚 What's Inside the 6-Chapter Full Reading</h2>
-      <span style="color: var(--gold);">Six chapters · 10 pages · US$9.99 once</span>
+      <span style="color: var(--gold);">여섯 장 · 열 쪽 · 지금은 전부 무료</span>
     </div>
 
     <div class="engines-grid" data-fp-cats="full">
@@ -7796,10 +7805,10 @@ else fpShelfSync();
 
       <!-- the close of the paid path: one button, at the end of the contents -->
       <div id="fp-contents-cta" data-fp-cats="full" style="margin: 16px 0 6px; padding: 15px 14px; border-radius: 14px; background: linear-gradient(150deg, rgba(245,158,11,0.14), rgba(15,20,36,0.95)); border: 1.5px solid rgba(245,158,11,0.45); text-align: center;">
-        <div style="font-size: 13px; font-weight: 900; color: #fff; line-height: 1.45;">All six chapters, 10 pages, written from your chart.</div>
-        <div style="font-size: 11px; color: #94a3b8; margin-top: 4px; line-height: 1.5;">US$9.99 once · 30-day refund · no subscription</div>
+        <div style="font-size: 13px; font-weight: 900; color: #fff; line-height: 1.45;">여섯 장, 열 쪽. 네 명식으로 쓴 것.</div>
+        <div style="font-size: 11px; color: #94a3b8; margin-top: 4px; line-height: 1.5;">지금은 무료 · 30일 환불 · 구독 없음</div>
         <button type="button" id="fp-contents-cta-btn" onclick="openFullDossier()" style="margin-top: 11px; width: 100%; background: linear-gradient(135deg, #f59e0b, #d97706); color: #000; font-size: 13.5px; font-weight: 900; padding: 13px; border: none; border-radius: 10px; cursor: pointer;">Unlock My Full Reading — $9.99</button>
-        <div style="font-size: 10.5px; color: #64748b; margin-top: 8px;">Just want one year? <a href="javascript:void(0)" onclick="fpConvJump('2027')" style="color: #4ade80; text-decoration: underline;">The 2027 forecast is US$2.99</a></div>
+        <div style="font-size: 10.5px; color: #64748b; margin-top: 8px;">1년치만 보고 싶다고? <a href="javascript:void(0)" onclick="fpConvJump('2027')" style="color: #4ade80; text-decoration: underline;">2027년 운세는 무료다</a></div>
       </div>
 
     <!-- Trust & Legal Compliance Footer -->
@@ -8531,7 +8540,7 @@ function fprvFloatJump() {
         <a href="javascript:void(0)" onclick="openPolicyModal('refund')">Refund Policy</a>
         <a href="javascript:void(0)" onclick="openPolicyModal('business')">Business & Support</a>
       </div>
-      <p style="margin-top: 8px; font-size: 10.5px; line-height: 1.6; color: #94a3b8;">Free Four Pillars chart &amp; summary · Full 6-chapter reading + 365-day calendar US$9.99 one-time (no subscription) · 30-day refund · <a href="mailto:hyunjok162@gmail.com" style="color: #94a3b8; text-decoration: underline;">hyunjok162@gmail.com</a></p>
+      <p style="margin-top: 8px; font-size: 10.5px; line-height: 1.6; color: #94a3b8;">사주 네 기둥과 요약 무료 · 6장 전체 리딩 + 365일 달력 지금은 무료 (구독 없음) · 30일 환불 · <a href="mailto:hyunjok162@gmail.com" style="color: #94a3b8; text-decoration: underline;">hyunjok162@gmail.com</a></p>
       <p style="margin-top: 6px; font-size: 10px; color: #64748b;"><a href="javascript:void(0)" onclick="promptAdminLogin()" style="color: #64748b; text-decoration: none;">Owner access</a></p>
       <p><strong>Disclaimer:</strong> The Four Pillars system, algorithms, and cosmic interpretations are provided strictly for entertainment, personal insight, and self-reflection purposes. They do not constitute licensed medical, legal, psychological, or financial advice. All life decisions remain the sole responsibility of the user.</p>
       <p style="margin-top: 8px;">© 2026 The Four Pillars. All rights reserved.</p>
@@ -47137,6 +47146,58 @@ function fprvFloatJump() {
       "Budapest, Hungary": { tz: "Europe/Budapest", lon: 19.04 },
       "Buenos Aires, Argentina": { tz: "America/Argentina/Buenos_Aires", lon: -58.38 },
       "Busan, South Korea": { tz: "Asia/Seoul", lon: 129.08 },
+      "Incheon, South Korea": { tz: "Asia/Seoul", lon: 126.71 },
+      "Daegu, South Korea": { tz: "Asia/Seoul", lon: 128.6 },
+      "Daejeon, South Korea": { tz: "Asia/Seoul", lon: 127.39 },
+      "Gwangju, South Korea": { tz: "Asia/Seoul", lon: 126.85 },
+      "Ulsan, South Korea": { tz: "Asia/Seoul", lon: 129.31 },
+      "Suwon, South Korea": { tz: "Asia/Seoul", lon: 127.03 },
+      "Seongnam, South Korea": { tz: "Asia/Seoul", lon: 127.13 },
+      "Jeju, South Korea": { tz: "Asia/Seoul", lon: 126.53 },
+      "Seogwipo, South Korea": { tz: "Asia/Seoul", lon: 126.56 },
+      "Cheongju, South Korea": { tz: "Asia/Seoul", lon: 127.49 },
+      "Cheonan, South Korea": { tz: "Asia/Seoul", lon: 127.15 },
+      "Jeonju, South Korea": { tz: "Asia/Seoul", lon: 127.15 },
+      "Iksan, South Korea": { tz: "Asia/Seoul", lon: 126.96 },
+      "Gunsan, South Korea": { tz: "Asia/Seoul", lon: 126.74 },
+      "Mokpo, South Korea": { tz: "Asia/Seoul", lon: 126.39 },
+      "Yeosu, South Korea": { tz: "Asia/Seoul", lon: 127.66 },
+      "Suncheon, South Korea": { tz: "Asia/Seoul", lon: 127.49 },
+      "Changwon, South Korea": { tz: "Asia/Seoul", lon: 128.68 },
+      "Gimhae, South Korea": { tz: "Asia/Seoul", lon: 128.89 },
+      "Pohang, South Korea": { tz: "Asia/Seoul", lon: 129.36 },
+      "Gyeongju, South Korea": { tz: "Asia/Seoul", lon: 129.22 },
+      "Gumi, South Korea": { tz: "Asia/Seoul", lon: 128.34 },
+      "Andong, South Korea": { tz: "Asia/Seoul", lon: 128.73 },
+      "Chuncheon, South Korea": { tz: "Asia/Seoul", lon: 127.73 },
+      "Gangneung, South Korea": { tz: "Asia/Seoul", lon: 128.88 },
+      "Wonju, South Korea": { tz: "Asia/Seoul", lon: 127.92 },
+      "Anyang, South Korea": { tz: "Asia/Seoul", lon: 126.93 },
+      "Bucheon, South Korea": { tz: "Asia/Seoul", lon: 126.78 },
+      "Goyang, South Korea": { tz: "Asia/Seoul", lon: 126.83 },
+      "Yongin, South Korea": { tz: "Asia/Seoul", lon: 127.18 },
+      "Hwaseong, South Korea": { tz: "Asia/Seoul", lon: 126.83 },
+      "Pyeongtaek, South Korea": { tz: "Asia/Seoul", lon: 127.11 },
+      "Uijeongbu, South Korea": { tz: "Asia/Seoul", lon: 127.05 },
+      "Sejong, South Korea": { tz: "Asia/Seoul", lon: 127.29 },
+      "Gimpo, South Korea": { tz: "Asia/Seoul", lon: 126.72 },
+      "Guri, South Korea": { tz: "Asia/Seoul", lon: 127.14 },
+      "Namyangju, South Korea": { tz: "Asia/Seoul", lon: 127.22 },
+      "Siheung, South Korea": { tz: "Asia/Seoul", lon: 126.8 },
+      "Gwangmyeong, South Korea": { tz: "Asia/Seoul", lon: 126.86 },
+      "Osan, South Korea": { tz: "Asia/Seoul", lon: 127.08 },
+      "Icheon, South Korea": { tz: "Asia/Seoul", lon: 127.44 },
+      "Paju, South Korea": { tz: "Asia/Seoul", lon: 126.78 },
+      "Yangju, South Korea": { tz: "Asia/Seoul", lon: 127.05 },
+      "Donghae, South Korea": { tz: "Asia/Seoul", lon: 129.11 },
+      "Sokcho, South Korea": { tz: "Asia/Seoul", lon: 128.59 },
+      "Boryeong, South Korea": { tz: "Asia/Seoul", lon: 126.61 },
+      "Jecheon, South Korea": { tz: "Asia/Seoul", lon: 128.19 },
+      "Gyeongsan, South Korea": { tz: "Asia/Seoul", lon: 128.74 },
+      "Yangsan, South Korea": { tz: "Asia/Seoul", lon: 129.04 },
+      "Geoje, South Korea": { tz: "Asia/Seoul", lon: 128.62 },
+      "Namhae, South Korea": { tz: "Asia/Seoul", lon: 127.89 },
+      "Tongyeong, South Korea": { tz: "Asia/Seoul", lon: 128.42 },
       "Cairo, Egypt": { tz: "Africa/Cairo", lon: 31.24 },
       "Calgary, Canada": { tz: "America/Edmonton", lon: -114.07 },
       "Cape Town, South Africa": { tz: "Africa/Johannesburg", lon: 18.42 },
@@ -47242,8 +47303,27 @@ function fprvFloatJump() {
     };
     window.CITIES = CITIES;
 
+    /* 한국어 도시 이름 → 영문 사전 키 (입력 매칭용) */
+    const KO_CITY = { "서울": "Seoul, South Korea", "서울, 대한민국": "Seoul, South Korea", "부산": "Busan, South Korea", "부산, 대한민국": "Busan, South Korea", "인천": "Incheon, South Korea", "인천, 대한민국": "Incheon, South Korea", "대구": "Daegu, South Korea", "대구, 대한민국": "Daegu, South Korea", "대전": "Daejeon, South Korea", "대전, 대한민국": "Daejeon, South Korea", "광주": "Gwangju, South Korea", "광주, 대한민국": "Gwangju, South Korea", "울산": "Ulsan, South Korea", "울산, 대한민국": "Ulsan, South Korea", "수원": "Suwon, South Korea", "수원, 대한민국": "Suwon, South Korea", "성남": "Seongnam, South Korea", "성남, 대한민국": "Seongnam, South Korea", "제주": "Jeju, South Korea", "제주, 대한민국": "Jeju, South Korea", "서귀포": "Seogwipo, South Korea", "서귀포, 대한민국": "Seogwipo, South Korea", "청주": "Cheongju, South Korea", "청주, 대한민국": "Cheongju, South Korea", "천안": "Cheonan, South Korea", "천안, 대한민국": "Cheonan, South Korea", "전주": "Jeonju, South Korea", "전주, 대한민국": "Jeonju, South Korea", "익산": "Iksan, South Korea", "익산, 대한민국": "Iksan, South Korea", "군산": "Gunsan, South Korea", "군산, 대한민국": "Gunsan, South Korea", "목포": "Mokpo, South Korea", "목포, 대한민국": "Mokpo, South Korea", "여수": "Yeosu, South Korea", "여수, 대한민국": "Yeosu, South Korea", "순천": "Suncheon, South Korea", "순천, 대한민국": "Suncheon, South Korea", "창원": "Changwon, South Korea", "창원, 대한민국": "Changwon, South Korea", "김해": "Gimhae, South Korea", "김해, 대한민국": "Gimhae, South Korea", "포항": "Pohang, South Korea", "포항, 대한민국": "Pohang, South Korea", "경주": "Gyeongju, South Korea", "경주, 대한민국": "Gyeongju, South Korea", "구미": "Gumi, South Korea", "구미, 대한민국": "Gumi, South Korea", "안동": "Andong, South Korea", "안동, 대한민국": "Andong, South Korea", "춘천": "Chuncheon, South Korea", "춘천, 대한민국": "Chuncheon, South Korea", "강릉": "Gangneung, South Korea", "강릉, 대한민국": "Gangneung, South Korea", "원주": "Wonju, South Korea", "원주, 대한민국": "Wonju, South Korea", "안양": "Anyang, South Korea", "안양, 대한민국": "Anyang, South Korea", "부천": "Bucheon, South Korea", "부천, 대한민국": "Bucheon, South Korea", "고양": "Goyang, South Korea", "고양, 대한민국": "Goyang, South Korea", "용인": "Yongin, South Korea", "용인, 대한민국": "Yongin, South Korea", "화성": "Hwaseong, South Korea", "화성, 대한민국": "Hwaseong, South Korea", "평택": "Pyeongtaek, South Korea", "평택, 대한민국": "Pyeongtaek, South Korea", "의정부": "Uijeongbu, South Korea", "의정부, 대한민국": "Uijeongbu, South Korea", "세종": "Sejong, South Korea", "세종, 대한민국": "Sejong, South Korea", "김포": "Gimpo, South Korea", "김포, 대한민국": "Gimpo, South Korea", "구리": "Guri, South Korea", "구리, 대한민국": "Guri, South Korea", "남양주": "Namyangju, South Korea", "남양주, 대한민국": "Namyangju, South Korea", "시흥": "Siheung, South Korea", "시흥, 대한민국": "Siheung, South Korea", "광명": "Gwangmyeong, South Korea", "광명, 대한민국": "Gwangmyeong, South Korea", "오산": "Osan, South Korea", "오산, 대한민국": "Osan, South Korea", "이천": "Icheon, South Korea", "이천, 대한민국": "Icheon, South Korea", "파주": "Paju, South Korea", "파주, 대한민국": "Paju, South Korea", "양주": "Yangju, South Korea", "양주, 대한민국": "Yangju, South Korea", "동해": "Donghae, South Korea", "동해, 대한민국": "Donghae, South Korea", "속초": "Sokcho, South Korea", "속초, 대한민국": "Sokcho, South Korea", "보령": "Boryeong, South Korea", "보령, 대한민국": "Boryeong, South Korea", "제천": "Jecheon, South Korea", "제천, 대한민국": "Jecheon, South Korea", "경산": "Gyeongsan, South Korea", "경산, 대한민국": "Gyeongsan, South Korea", "양산": "Yangsan, South Korea", "양산, 대한민국": "Yangsan, South Korea", "거제": "Geoje, South Korea", "거제, 대한민국": "Geoje, South Korea", "남해": "Namhae, South Korea", "남해, 대한민국": "Namhae, South Korea", "통영": "Tongyeong, South Korea", "통영, 대한민국": "Tongyeong, South Korea", "홍콩": "Hong Kong", "홍콩, 대한민국": "Hong Kong", "싱가포르": "Singapore", "싱가포르, 대한민국": "Singapore", "마카오": "Macau", "마카오, 대한민국": "Macau", "도쿄": "Tokyo, Japan", "도쿄, 대한민국": "Tokyo, Japan", "오사카": "Osaka, Japan", "오사카, 대한민국": "Osaka, Japan", "후쿠오카": "Fukuoka, Japan", "후쿠오카, 대한민국": "Fukuoka, Japan", "삿포로": "Sapporo, Japan", "삿포로, 대한민국": "Sapporo, Japan", "나고야": "Nagoya, Japan", "나고야, 대한민국": "Nagoya, Japan", "베이징": "Beijing, China", "베이징, 대한민국": "Beijing, China", "상하이": "Shanghai, China", "상하이, 대한민국": "Shanghai, China", "타이베이": "Taipei, Taiwan", "타이베이, 대한민국": "Taipei, Taiwan", "방콕": "Bangkok, Thailand", "방콕, 대한민국": "Bangkok, Thailand", "하노이": "Hanoi, Vietnam", "하노이, 대한민국": "Hanoi, Vietnam", "호치민": "Ho Chi Minh City, Vietnam", "호치민, 대한민국": "Ho Chi Minh City, Vietnam", "마닐라": "Manila, Philippines", "마닐라, 대한민국": "Manila, Philippines", "쿠알라룸푸르": "Kuala Lumpur, Malaysia", "쿠알라룸푸르, 대한민국": "Kuala Lumpur, Malaysia", "시드니": "Sydney, Australia", "시드니, 대한민국": "Sydney, Australia", "멜버른": "Melbourne, Australia", "멜버른, 대한민국": "Melbourne, Australia", "브리즈번": "Brisbane, Australia", "브리즈번, 대한민국": "Brisbane, Australia", "오클랜드": "Auckland, New Zealand", "오클랜드, 대한민국": "Auckland, New Zealand", "런던": "London, UK", "런던, 대한민국": "London, UK", "파리": "Paris, France", "파리, 대한민국": "Paris, France", "베를린": "Berlin, Germany", "베를린, 대한민국": "Berlin, Germany", "로마": "Rome, Italy", "로마, 대한민국": "Rome, Italy", "바르셀로나": "Barcelona, Spain", "바르셀로나, 대한민국": "Barcelona, Spain", "뉴욕": "New York, USA", "뉴욕, 대한민국": "New York, USA", "로스앤젤레스": "Los Angeles, USA", "로스앤젤레스, 대한민국": "Los Angeles, USA", "샌프란시스코": "San Francisco, USA", "샌프란시스코, 대한민국": "San Francisco, USA", "보스턴": "Boston, USA", "보스턴, 대한민국": "Boston, USA", "시카고": "Chicago, USA", "시카고, 대한민국": "Chicago, USA", "시애틀": "Seattle, USA", "시애틀, 대한민국": "Seattle, USA", "워싱턴 DC": "Washington DC, USA", "워싱턴 DC, 대한민국": "Washington DC, USA", "라스베이거스": "Las Vegas, USA", "라스베이거스, 대한민국": "Las Vegas, USA", "호놀룰루": "Honolulu, USA", "호놀룰루, 대한민국": "Honolulu, USA", "토론토": "Toronto, Canada", "토론토, 대한민국": "Toronto, Canada", "밴쿠버": "Vancouver, Canada", "밴쿠버, 대한민국": "Vancouver, Canada", "두바이": "Dubai, UAE", "두바이, 대한민국": "Dubai, UAE", "아부다비": "Abu Dhabi, UAE", "아부다비, 대한민국": "Abu Dhabi, UAE", "이스탄불": "Istanbul, Turkey", "이스탄불, 대한민국": "Istanbul, Turkey", "울란바토르": "Ulaanbaatar, Mongolia", "울란바토르, 대한민국": "Ulaanbaatar, Mongolia", "취리히": "Zurich, Switzerland", "취리히, 대한민국": "Zurich, Switzerland", "암스테르담": "Amsterdam, Netherlands", "암스테르담, 대한민국": "Amsterdam, Netherlands", "모스크바": "Moscow, Russia", "모스크바, 대한민국": "Moscow, Russia" };
+    const KO_CITY_LABEL = { "Seoul, South Korea": "서울", "Busan, South Korea": "부산", "Incheon, South Korea": "인천", "Daegu, South Korea": "대구", "Daejeon, South Korea": "대전", "Gwangju, South Korea": "광주", "Ulsan, South Korea": "울산", "Suwon, South Korea": "수원", "Seongnam, South Korea": "성남", "Jeju, South Korea": "제주", "Seogwipo, South Korea": "서귀포", "Cheongju, South Korea": "청주", "Cheonan, South Korea": "천안", "Jeonju, South Korea": "전주", "Iksan, South Korea": "익산", "Gunsan, South Korea": "군산", "Mokpo, South Korea": "목포", "Yeosu, South Korea": "여수", "Suncheon, South Korea": "순천", "Changwon, South Korea": "창원", "Gimhae, South Korea": "김해", "Pohang, South Korea": "포항", "Gyeongju, South Korea": "경주", "Gumi, South Korea": "구미", "Andong, South Korea": "안동", "Chuncheon, South Korea": "춘천", "Gangneung, South Korea": "강릉", "Wonju, South Korea": "원주", "Anyang, South Korea": "안양", "Bucheon, South Korea": "부천", "Goyang, South Korea": "고양", "Yongin, South Korea": "용인", "Hwaseong, South Korea": "화성", "Pyeongtaek, South Korea": "평택", "Uijeongbu, South Korea": "의정부", "Sejong, South Korea": "세종", "Gimpo, South Korea": "김포", "Guri, South Korea": "구리", "Namyangju, South Korea": "남양주", "Siheung, South Korea": "시흥", "Gwangmyeong, South Korea": "광명", "Osan, South Korea": "오산", "Icheon, South Korea": "이천", "Paju, South Korea": "파주", "Yangju, South Korea": "양주", "Donghae, South Korea": "동해", "Sokcho, South Korea": "속초", "Boryeong, South Korea": "보령", "Jecheon, South Korea": "제천", "Gyeongsan, South Korea": "경산", "Yangsan, South Korea": "양산", "Geoje, South Korea": "거제", "Namhae, South Korea": "남해", "Tongyeong, South Korea": "통영", "Hong Kong": "홍콩", "Singapore": "싱가포르", "Macau": "마카오", "Tokyo, Japan": "도쿄", "Osaka, Japan": "오사카", "Fukuoka, Japan": "후쿠오카", "Sapporo, Japan": "삿포로", "Nagoya, Japan": "나고야", "Beijing, China": "베이징", "Shanghai, China": "상하이", "Taipei, Taiwan": "타이베이", "Bangkok, Thailand": "방콕", "Hanoi, Vietnam": "하노이", "Ho Chi Minh City, Vietnam": "호치민", "Manila, Philippines": "마닐라", "Kuala Lumpur, Malaysia": "쿠알라룸푸르", "Sydney, Australia": "시드니", "Melbourne, Australia": "멜버른", "Brisbane, Australia": "브리즈번", "Auckland, New Zealand": "오클랜드", "London, UK": "런던", "Paris, France": "파리", "Berlin, Germany": "베를린", "Rome, Italy": "로마", "Barcelona, Spain": "바르셀로나", "New York, USA": "뉴욕", "Los Angeles, USA": "로스앤젤레스", "San Francisco, USA": "샌프란시스코", "Boston, USA": "보스턴", "Chicago, USA": "시카고", "Seattle, USA": "시애틀", "Washington DC, USA": "워싱턴 DC", "Las Vegas, USA": "라스베이거스", "Honolulu, USA": "호놀룰루", "Toronto, Canada": "토론토", "Vancouver, Canada": "밴쿠버", "Dubai, UAE": "두바이", "Abu Dhabi, UAE": "아부다비", "Istanbul, Turkey": "이스탄불", "Ulaanbaatar, Mongolia": "울란바토르", "Zurich, Switzerland": "취리히", "Amsterdam, Netherlands": "암스테르담", "Moscow, Russia": "모스크바" };
+    function koCityKey(v) {
+      const s = String(v == null ? '' : v).trim();
+      if (!s) return null;
+      if (KO_CITY[s]) return KO_CITY[s];
+      const bare = s.replace(/\s+/g, ' ');
+      if (KO_CITY[bare]) return KO_CITY[bare];
+      if (!/[\uac00-\ud7a3]/.test(s)) return null;
+      const hits = Object.keys(KO_CITY).filter(function (n) { return n.indexOf(s) === 0; });
+      if (hits.length === 1) return KO_CITY[hits[0]];
+      const inside = Object.keys(KO_CITY).filter(function (n) { return n.indexOf(s) >= 0; });
+      if (inside.length === 1) return KO_CITY[inside[0]];
+      return null;
+    }
+
     function resolveCityKey(v) {
       if (v === null || v === undefined) return null;
+      const ko = koCityKey(v);
+      if (ko && CITIES[ko]) return ko;
       const s = String(v).trim().toLowerCase();
       if (!s) return null;
       const keys = Object.keys(CITIES);
@@ -47264,12 +47344,14 @@ function fprvFloatJump() {
       if (!dd || typeof CITIES === 'undefined') return;
       const term = (q || '').trim().toLowerCase();
       const all = Object.keys(CITIES).sort();
-      const list = term ? all.filter(k => k.toLowerCase().includes(term)) : all;
+      const label = k => (KO_CITY_LABEL[k] ? KO_CITY_LABEL[k] + ' · ' + k.split(',')[0] : k);
+      const hit = k => !term || k.toLowerCase().includes(term) || (KO_CITY_LABEL[k] || '').toLowerCase().includes(term);
+      const list = all.filter(hit);
       if (!list.length) {
-        dd.innerHTML = '<div style="padding:10px 12px;font-size:12px;color:#94a3b8;">No matching city. Use manual coordinates below.</div>';
+        dd.innerHTML = '<div style="padding:10px 12px;font-size:12px;color:#94a3b8;">목록에 없는 도시다 — 입력하면서 뜨는 후보를 골라라. 없으면 아래 <b>수동 좌표</b>에 경도와 UTC 오프셋을 직접 넣어라.</div>';
       } else {
         dd.innerHTML = list.slice(0, 60).map(k =>
-          '<button type="button" onmousedown="pickCityFromDropdown(this.dataset.city)" onclick="pickCityFromDropdown(this.dataset.city)" data-city="' + k.replace(/"/g, '&quot;') + '" style="display:block;width:100%;text-align:left;padding:10px 12px;background:transparent;border:none;border-bottom:1px solid rgba(255,255,255,0.06);color:#f8fafc;font-size:13px;cursor:pointer;">' + k.replace(/</g, '&lt;') + '</button>'
+          '<button type="button" onmousedown="pickCityFromDropdown(this.dataset.city)" onclick="pickCityFromDropdown(this.dataset.city)" data-city="' + k.replace(/"/g, '&quot;') + '" style="display:block;width:100%;text-align:left;padding:10px 12px;background:transparent;border:none;border-bottom:1px solid rgba(255,255,255,0.06);color:#f8fafc;font-size:13px;cursor:pointer;">' + label(k).replace(/</g, '&lt;') + '</button>'
         ).join('');
       }
       dd.style.display = 'flex';
@@ -47278,7 +47360,7 @@ function fprvFloatJump() {
     function pickCityFromDropdown(cityKey) {
       const inp = document.getElementById('city-search');
       const dd = document.getElementById('city-dropdown');
-      if (inp) inp.value = cityKey;
+      if (inp) inp.value = KO_CITY_LABEL[cityKey] || cityKey;
       if (dd) dd.style.display = 'none';
       handleCityInput(cityKey);
     }
@@ -47341,16 +47423,42 @@ function fprvFloatJump() {
       if (!el) return;
       if (key) {
         const c = CITIES[key];
+        const name = KO_CITY_LABEL[key] || key;
+        let extra = '';
+        try {
+          const hEl = document.getElementById('bhour');
+          const miEl = document.getElementById('bmin');
+          const amEl = document.getElementById('bampm');
+          const yv = parseInt((document.getElementById('byear') || {}).value, 10);
+          const mv = parseInt((document.getElementById('bmonth') || {}).value, 10);
+          const dv = parseInt((document.getElementById('bday') || {}).value, 10);
+          if (hEl && miEl && amEl && yv && mv && dv) {
+            let hh = parseInt(hEl.value, 10) % 12;
+            if (amEl.value === 'PM') hh += 12;
+            const prev = currentCityKey;
+            currentCityKey = key;
+            const adj = cityDeltaFor(yv, mv, dv, hh, parseInt(miEl.value, 10));
+            currentCityKey = prev;
+            if (adj && isFinite(adj.delta)) {
+              const d = adj.delta;
+              const tm = ((hh * 60 + parseInt(miEl.value, 10) + d) % 1440 + 1440) % 1440;
+              const sh = Math.floor(tm / 60), sm = Math.floor(tm % 60);
+              const zhi = ['자(子)', '축(丑)', '인(寅)', '묘(卯)', '진(辰)', '사(巳)', '오(午)', '미(未)', '신(申)', '유(酉)', '술(戌)', '해(亥)'][sh === 23 ? 0 : Math.floor((sh + 1) / 2)];
+              extra = ' · 보정 ' + (d > 0 ? '+' : '−') + Math.abs(d).toFixed(1) + '분 → 태양시 ' +
+                (sh < 10 ? '0' : '') + sh + ':' + (sm < 10 ? '0' : '') + sm + ' · ' + zhi + '시';
+            }
+          }
+        } catch (e) { /* hint only */ }
         el.style.color = '#86efac';
-        el.innerHTML = '\u2713 <strong>' + key + '</strong> \u00b7 ' + c.tz + ' \u00b7 ' +
+        el.innerHTML = '\u2713 <strong>' + name + '</strong> · ' + c.tz + ' · 동경 ' +
           Math.abs(c.lon).toFixed(2) + '\u00b0' + (c.lon >= 0 ? 'E' : 'W') +
-          ' \u2014 true-solar correction applied automatically.';
+          ' \u2014 진태양시 자동 보정' + extra;
       } else if (typed && String(typed).trim()) {
         el.style.color = '#fca5a5';
-        el.innerHTML = '\u26a0 City not found in the list. Pick a suggestion as you type, or fill in longitude and UTC offset under <strong>Manual coordinates</strong>.';
+        el.innerHTML = '\u26a0 목록에 없는 도시다. 입력하면서 뜨는 후보를 골라라 — 없으면 아래 <strong>수동 좌표</strong>에 경도와 UTC 오프셋을 직접 넣어라.';
       } else {
         el.style.color = '#94a3b8';
-        el.innerHTML = 'Pick a city from the list — that is all most people need.';
+        el.innerHTML = '도시 이름을 치면 후보가 뜬다. 대부분은 이거면 끝이다.';
       }
     }
 
@@ -47454,29 +47562,29 @@ function fprvFloatJump() {
 
       if (yr === 2026) {
         if (curDM === "甲") {
-          txt.innerHTML = "<strong>2026 Strategic Guidance (丙午 Fire Horse · 食神 Easy Talent / 丙 & 傷官 Sharp Tongue / 午):</strong> Pure Fire brilliance. 丙 Fire awakens your authentic visionary craft while 午 drives public visibility. Ensure intellectual property is formally protected and contracts are executed with precision.";
+          txt.innerHTML = "<strong>2026년 병오(丙午) — 식신(食神)·상관(傷官)의 해:</strong> 불이 활활 타오른다. 병화가 네 안의 기획력을 깨우고 오화가 사람들 앞으로 끌어낸다. 아이디어는 문서로 못 박고, 계약은 한 줄까지 읽고 서명해라.";
         } else if (curDM === "丙") {
-          txt.innerHTML = "<strong>2026 Strategic Guidance (丙午 Fire Horse · 比肩 Companion / 丙 & 劫財 Rival / 午 · 帝旺):</strong> Tremendous solar drive and competitive leadership. Channel intense creative energy into collaborative systems and avoid speculative financial leaps.";
+          txt.innerHTML = "<strong>2026년 병오(丙午) — 비견(比肩)·겁재(劫財)의 해:</strong> 해처럼 뜨거운 추진력과 경쟁 리더십이 온다. 그 힘을 혼자 쓰지 말고 협업 구조에 부어라. 투기성 베팅은 이 해에 특히 위험하다.";
         } else if (curDM === "癸") {
-          txt.innerHTML = "<strong>2026 outlook (Fire Horse year · Earned Money with Side Money behind it):</strong> Direct commercial compensation and lucrative yield for sustained strategic contributions. Anchor assets in verified contracts and institutional partnerships.";
+          txt.innerHTML = "<strong>2026년 병오(丙午) — 정재(正財)에 편재(偏財)가 받쳐주는 해:</strong> 성과에 대한 보상이 곧장 꽂힌다. 자산은 검증된 계약과 기관 협약으로 고정해라. 말로 한 약속은 돈이 되지 않는다.";
         } else {
-          let renNote = "Expansive market opportunities and cross-border commercial leverage.";
+          let renNote = "시장이 넓어지고 국경 밖에서도 돈이 움직인다.";
           if (activeCycleGz.includes("子")) {
-            renNote += " Be cautious of the active 子午 clash between annual Horse and your current major cycle Rat branch.";
+            renNote += " 게다가 세운의 오(午)와 지금 대운의 자(子)가 정면으로 충한다.";
           } else if (activeCycleGz.includes("卯")) {
-            renNote += " Your active 乙卯 major cycle harmonizes with annual Fire energy (Wood generates Fire), while Day Branch 戌 forms the auspicious 卯戌 combination.";
+            renNote += " 지금 대운 을묘가 세운의 불기운과 맞물리고(목생화), 일지 술(戌)이 묘술합을 이룬다.";
           }
-          txt.innerHTML = `<strong>2026 outlook (Fire Horse year · Side Money with Earned Money behind it):</strong> ${renNote} Align with high-integrity mentors and maintain disciplined operational boundaries.`;
+          txt.innerHTML = `<strong>2026년 병오(丙午) — 편재(偏財)에 정재(正財)가 받쳐주는 해:</strong> ${renNote} 확장보다 속도 조절이 먼저다. 실력 있는 멘토 곁에 서고, 운영의 경계선은 문서로 그어라.`;
         }
       } else {
         if (curDM === "甲") {
-          txt.innerHTML = "<strong>2027 outlook (Fire Goat year · Sharp Tongue over Earned Money):</strong> Exceptional harmonious cycle of creative vision converting directly into compounding financial assets (傷官·食神生財). Lucrative contracts, brand elevation, and structural expansion.";
+          txt.innerHTML = "<strong>2027년 정미(丁未) — 상관(傷官)이 정재(正財)를 누르는 해:</strong> 창의력이 곧바로 돈이 되는, 드물게 매끄러운 흐름이다. 계약·브랜드·구조 확장이 실제 수익으로 이어진다.";
         } else if (curDM === "丙") {
-          txt.innerHTML = "<strong>2027 Strategic Guidance (丁未 Fire Goat · 比肩 Companion & 傷官):</strong> Collaborative enterprise and creative breakthroughs. Channel collective momentum into high-value intellectual assets.";
+          txt.innerHTML = "<strong>2027년 정미(丁未) — 비견(比肩)·상관(傷官)의 해:</strong> 공동 사업과 창작의 돌파구가 열린다. 여럿의 힘을 값비싼 지적 자산으로 묶어라.";
         } else if (curDM === "癸") {
-          txt.innerHTML = "<strong>2027 outlook (Fire Goat year · Side Money meeting Pressure):</strong> High-stakes strategic pivot. Commercial leverage expands across unconventional networks. Enforce tight contractual boundaries.";
+          txt.innerHTML = "<strong>2027년 정미(丁未) — 편재(偏財)가 편관(七殺)을 만나는 해:</strong> 판을 크게 가르는 전환점이다. 남들이 안 가는 경로에서 돈이 벌어지니, 계약 경계는 촘촘하게 쳐라.";
         } else {
-          txt.innerHTML = "<strong>2027 Strategic Guidance (丁未 Fire Goat · 丁壬合 Earned Money Union):</strong> The 丁壬 union (丁壬合) stabilizing long-term assets, executive legitimacy, and prestigious organizational alliances.";
+          txt.innerHTML = "<strong>2027년 정미(丁未) — 정임합(丁壬合), 정재(正財)의 합:</strong> 정임합이 장기 자산, 직위의 정당성, 이름 있는 조직과의 동맹을 붙잡아 준다.";
         }
       }
     }
@@ -47484,31 +47592,31 @@ function fprvFloatJump() {
     // DYNAMIC TRUE SOLAR TIME & COMPLETE GLOBAL CALIBRATION
     
     const STEM_TG = {
-      "甲": "Easy Talent (食神)",
-      "乙": "Sharp Tongue (傷官)",
-      "丙": "Side Money (偏財)",
-      "丁": "Earned Money (正財)",
-      "戊": "Pressure (七殺)",
-      "己": "Duty (正官)",
-      "庚": "Odd Talent (偏印)",
-      "辛": "Support (正印)",
-      "壬": "Companion (比肩)",
-      "癸": "Rival (劫財)"
+      "甲": "식신(食神)",
+      "乙": "상관(傷官)",
+      "丙": "편재(偏財)",
+      "丁": "정재(正財)",
+      "戊": "편관(七殺)",
+      "己": "정관(正官)",
+      "庚": "편인(偏印)",
+      "辛": "정인(正印)",
+      "壬": "비견(比肩)",
+      "癸": "겁재(劫財)"
     };
 
     const BRANCH_TG = {
-      "子": "Companion (癸)",
-      "丑": "Duty (己)",
-      "寅": "Easy Talent (甲)",
-      "卯": "Sharp Tongue (乙)",
-      "辰": "Pressure (戊)",
-      "巳": "Side Money (丙)",
-      "午": "Earned Money (丁)",
-      "未": "Duty (己)",
-      "申": "Odd Talent (庚)",
-      "酉": "Support (辛)",
-      "戌": "Pressure (戊)",
-      "亥": "Companion (壬)"
+      "子": "비견(癸)",
+      "丑": "정관(己)",
+      "寅": "식신(甲)",
+      "卯": "상관(乙)",
+      "辰": "편관(戊)",
+      "巳": "편재(丙)",
+      "午": "정재(丁)",
+      "未": "정관(己)",
+      "申": "편인(庚)",
+      "酉": "정인(辛)",
+      "戌": "편관(戊)",
+      "亥": "비견(壬)"
     };
 
     function getEquationOfTime(year, month, day, hour) {
@@ -48863,7 +48971,7 @@ function fillDemoData() {
        ============================================================================ */
     /* English-only site. FPK keeps its (English, Korean) signature so every
        template below reads unchanged, and always returns the English text. */
-    function FPK(en, ko) { return en; }
+    function FPK(en, ko) { return (window.__KO_FREE || document.documentElement.lang === 'ko') ? (ko || en) : en; }
 
     function fpElemMeta(e) {
       const m = {
@@ -53724,7 +53832,7 @@ if (document.readyState === "loading") {
       <span style="background: rgba(245, 158, 11, 0.15); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.4); font-size: 10.5px; font-weight: 800; padding: 4px 12px; border-radius: 20px; text-transform: uppercase; letter-spacing: 1px;">LAUNCHING SOON · VIP EARLY ACCESS</span>
       <h2 style="font-size: 18px; color: #fff; margin: 12px 0 8px; font-weight: 900;">Join the VIP Early Access List</h2>
       <p style="font-size: 12.5px; color: #cbd5e1; line-height: 1.6; margin-bottom: 10px;">Be first to open the 6-Chapter Full Reading when checkout goes live — and keep the early-access price.</p>
-      <p style="font-size: 11.5px; color: var(--gold); font-weight: 800; line-height: 1.6; margin-bottom: 16px;">Early-access price: US$9.99 one-time (no subscription) · 6 chapters + 365-day calendar</p>
+      <p style="font-size: 11.5px; color: var(--gold); font-weight: 800; line-height: 1.6; margin-bottom: 16px;">지금은 전부 무료 · 6장 전체 리딩 + 365일 달력</p>
 
       <form id='waitlist-form' method='POST' name='waitlist' onsubmit='return submitWaitlist(event)' style='display: block; text-align: left;'>
         <input type="hidden" name="form-name" value="waitlist">
@@ -58127,11 +58235,11 @@ window.addEventListener("hashchange", function () { try { fpuxToolStart(); } cat
 <!-- FP:BUYBAR:END -->
 
 <div id="fp-gumroad-links" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;" aria-hidden="true">
-  <a id="fp-gr-full" href="https://hyunjok.gumroad.com/l/the-four-pillars-bazi-reading" tabindex="-1">Full 10-page BaZi reading — US$9.99</a>
-  <a id="fp-gr-2027" href="https://hyunjok.gumroad.com/l/2027-bazi-forecast" tabindex="-1">2027 Full Forecast — US$2.99</a>
+  <a id="fp-gr-full" href="https://hyunjok.gumroad.com/l/the-four-pillars-bazi-reading" tabindex="-1">사주 전체 리딩 열 쪽 — 무료</a>
+  <a id="fp-gr-2027" href="https://hyunjok.gumroad.com/l/2027-bazi-forecast" tabindex="-1">2027 전체 운세 — 무료</a>
   <a id="fp-gr-couple" href="https://hyunjok.gumroad.com/l/couple-bazi-dossier" tabindex="-1">Couple BaZi dossier</a>
-  <a id="fp-gr-love" href="https://hyunjok.gumroad.com/l/love-redflag-reading" tabindex="-1">Love Red Flag reading</a>
-  <a id="fp-gr-wealth" href="https://hyunjok.gumroad.com/l/wealth-dna-reading" tabindex="-1">Wealth DNA reading</a>
+  <a id="fp-gr-love" href="https://hyunjok.gumroad.com/l/love-redflag-reading" tabindex="-1">연애 레드 플래그 리딩</a>
+  <a id="fp-gr-wealth" href="https://hyunjok.gumroad.com/l/wealth-dna-reading" tabindex="-1">재물 DNA 리딩</a>
 </div>
 
 <script id="fp-cat-script">
