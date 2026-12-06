@@ -49030,6 +49030,20 @@ function fillDemoData() {
     const FP_STEM_KO = { '甲': '갑', '乙': '을', '丙': '병', '丁': '정', '戊': '무', '己': '기', '庚': '경', '辛': '신', '壬': '임', '癸': '계' };
     const FP_ANIMAL_KO = { '子': '쥐', '丑': '소', '寅': '호랑이', '卯': '토끼', '辰': '용', '巳': '뱀', '午': '말', '未': '양', '申': '원숭이', '酉': '닭', '戌': '개', '亥': '돼지' };
 
+
+    /* 도시 이름은 계산에 쓰이는 영어 키를 화면에서만 한국어로 보여준다 */
+    function fpCityKo(name) {
+      var raw = String(name || '');
+      var map = { 'Seoul': '서울', 'Busan': '부산', 'Incheon': '인천', 'Daegu': '대구', 'Daejeon': '대전',
+                  'Gwangju': '광주', 'Ulsan': '울산', 'Suwon': '수원', 'Jeju': '제주', 'Tokyo': '도쿄',
+                  'Osaka': '오사카', 'Sapporo': '삿포로', 'New York': '뉴욕', 'Los Angeles': '로스앤젤레스',
+                  'Beijing': '베이징', 'Shanghai': '상하이', 'Taipei': '타이베이', 'Hanoi': '하노이', 'Bangkok': '방콕' };
+      var base = raw.split(',')[0].trim();
+      if (map[base]) return map[base];
+      if (/South Korea|Korea/i.test(raw) && base === 'Seoul') return '서울';
+      return raw;
+    }
+
     function fpElemMeta(e) {
       const m = {
         Wood:  { col: 'var(--emerald)', ko: '목', hz: '木' },
@@ -49099,7 +49113,7 @@ function fillDemoData() {
           ' · ' + FPK('then 2026 Fire Horse', '이어 2026년 병오년')
         : FPK('Your decade and the 2026–2031 timeline are laid out in Chapter 2.', '대운과 2026~2031년 흐름은 2장에 정리되어 있습니다.');
       const line4 = FPK('love seat', '배우자궁') + ' <strong>' + fpBranchTag(F.dayZhi) + '</strong>' +
-        (dayP ? ' ' + fpTagHj(dayP) : '') + ' · ' + FPK('born in the', '태어난 달') + ' ' + fpBranchTag(F.monthZhi) + ' ' + FPK('month', '월') +
+        (dayP ? ' ' + fpTagHj(dayP) : '') + ' · ' + FPK('born in the', '태어난 달') + ' ' + FPK(fpBranchTag(F.monthZhi), (FP_ANIMAL_KO[F.monthZhi] || F.monthZhi) + ' ' + fpTagHj(F.monthZhi)) + ' ' + FPK('month', '월') +
         ' <span class="fp-hj fp-hj-climate">' + (hot ? FPK('Hot Summer', '더운 계절') : FPK('Cool Season', '서늘한 계절')) + ' ' + (hot ? '熱' : '寒') + '</span>';
 
       const rows = [
@@ -49113,7 +49127,7 @@ function fillDemoData() {
       const hourP = (P2.time && P2.time.gan && P2.time.zhi && P2.time.zhi !== '—') ? (P2.time.gan + P2.time.zhi) : '';
       const solarEl = document.getElementById('solar-display');
       const metaLine = hourP
-        ? FPK('Hour pillar ', '시주 ') + fpTagHj(hourP) + ' · ' + FPK('city ', '도시 ') + ((typeof currentCityKey !== 'undefined' && currentCityKey) ? currentCityKey : 'Seoul') + ' · ' + FPK('true solar time ', '진태양시 ') + ((solarEl && String(solarEl.innerText).indexOf('--') < 0) ? solarEl.innerText : FPK('not entered', '미입력'))
+        ? FPK('Hour pillar ', '시주 ') + fpTagHj(hourP) + ' · ' + FPK('city ', '도시 ') + ((typeof currentCityKey !== 'undefined' && currentCityKey) ? ((window.__KO_FREE || document.documentElement.lang === 'ko') ? fpCityKo(currentCityKey) : currentCityKey) : 'Seoul') + ' · ' + FPK('true solar time ', '진태양시 ') + ((solarEl && String(solarEl.innerText).indexOf('--') < 0) ? solarEl.innerText : FPK('not entered', '미입력'))
         : '';
 
       return '<div class="fp-hero">' +
@@ -58885,7 +58899,14 @@ window.addEventListener("hashchange", function () { try { fpuxToolStart(); } cat
     var m = MENUS[key];
     if (!m) return false;
     var target = el(m.card);
-    if (!target) return false;
+    if (!target) {
+      /* 무료판에서 2027 카드의 원래 자리(전환 열)가 정리되면서 메뉴가 죽어 있었다.
+         2027은 이미 열려 있으니 리포트를 바로 연다. */
+      if (key === "y2027" && typeof window.open2027Report === "function") {
+        try { window.open2027Report(); return true; } catch (e) {}
+      }
+      return false;
+    }
     if (current === key && body().classList.contains("fp-view")) {
       scrollToView(target);
       return true;
