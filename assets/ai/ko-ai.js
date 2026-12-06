@@ -179,7 +179,8 @@ window.FPKO_CFG = window.FPKO_CFG || {
     "· 단정하되 협박하지 않는다. 의료·법률·투자·수익을 보장하지 않고 진단하지 않는다.",
     "[형식]",
     "· 아래 구획을 정확히 이 표식으로 나눠 쓴다: <<<1>>> <<<2>>> <<<3>>> <<<4>>> <<<5>>> <<<6>>> <<<2027>>>",
-    "· 1~6 구획은 각각 3문단, 구획 전체 600~760자. 2027 구획은 4문단 800~1000자.",
+    "· 1~6 구획은 각각 2문단(문단마다 2~3문장) 280~340자, 2027 구획은 3문단 380~450자.",
+    "· 전체를 2,300자 안으로 맞춘다. 길게 늘리다 뒤 구획을 빼먹으면 안 된다.",
     "· 인사말, 제목, 번호, 이모지, 마크다운을 쓰지 않는다. 문단은 빈 줄로 구분하고, 목록은 '· '로 시작하는 줄만 쓴다."
   ].join("\n");
 
@@ -403,6 +404,7 @@ window.FPKO_CFG = window.FPKO_CFG || {
       var have = cacheGet(kind);
       if (have) { paintText(slot, have); continue; }
       if (S.failed) { paintErr(slot); continue; }
+      if (S.sections && !S.loading) { paintErr(slot); continue; }   // 답이 덜 왔다
       paintWait(slot);
     }
     if (!S.sections && !S.loading && !S.failed) request();
@@ -430,7 +432,29 @@ window.FPKO_CFG = window.FPKO_CFG || {
       fillSlots();
       /* 새로 그려진 화면(모달 안쪽)에도 같은 결과를 붙인다 */
       setTimeout(fillSlots, 260);
+      /* 응답이 잘려 못 받은 구획은 한 번만 더 달라고 한다 */
+      var missing = [];
+      for (var q = 0; q < KINDS.length; q++) if (!S.sections || !S.sections[KINDS[q]]) missing.push(KINDS[q]);
+      if (S.sections && missing.length && missing.length < KINDS.length && !S.repaired) repair(missing);
     });
+  }
+
+  /* 잘린 구획만 다시 받아 합친다 (키가 있는 엔진에서는 거의 안 부른다) */
+  function repair(missing) {
+    S.repaired = true;
+    var ctx = buildContext();
+    if (!ctx) return;
+    var marks = missing.map(function (k) { return "<<<" + k + ">>>"; }).join(" ");
+    var user = "[명식]\n" + JSON.stringify(ctx, null, 1) + "\n\n" + ASK +
+               "\n\n아래 구획만 다시 써라. 다른 구획은 쓰지 마라: " + marks +
+               "\n각 구획은 2문단, 전체 700자 안.";
+    call(SYS, user).then(function (txt) {
+      var sec = splitSections(txt);
+      if (!sec) return;
+      for (var k in sec) if (sec[k]) S.sections[k] = sec[k];
+      cacheSet(S.sections);
+      fillSlots();
+    }).catch(function () {});
   }
 
   function retry() {
@@ -441,6 +465,7 @@ window.FPKO_CFG = window.FPKO_CFG || {
     S.err = "";
     S.sections = null;
     S.loading = false;
+    S.repaired = false;
     var slots = document.querySelectorAll("[data-koai]");
     for (var i = 0; i < slots.length; i++) slots[i].setAttribute("data-fpko-state", "");
     foldClosed();
@@ -492,7 +517,7 @@ window.FPKO_CFG = window.FPKO_CFG || {
     state: function () { return { key: S.key, loading: S.loading, failed: S.failed, err: S.err }; },
     attach: function () {
       var k = chartKey();
-      if (k !== S.key) { S.key = k; S.sections = null; S.failed = false; S.loading = false; }
+      if (k !== S.key) { S.key = k; S.sections = null; S.failed = false; S.loading = false; S.repaired = false; }
       fillSlots();
     },
     fill: fillSlots,
@@ -512,7 +537,7 @@ window.FPKO_CFG = window.FPKO_CFG || {
         t = 0;
         if (document.querySelector("[data-koai]")) {
           var k = chartKey();
-          if (k !== S.key) { S.key = k; S.sections = null; S.failed = false; S.loading = false; }
+          if (k !== S.key) { S.key = k; S.sections = null; S.failed = false; S.loading = false; S.repaired = false; }
           fillSlots();
         }
       }, 220);
