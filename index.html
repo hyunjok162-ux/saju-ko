@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>고양이 도사 · 사주팔자 무료 풀이</title>
+<meta name="description" content="생년월일시만 넣으면 끝. 사주팔자·오행·십신으로 읽는 성격, 재물, 연애, 건강, 2027년 흐름, 꿈해몽까지 전부 무료로 봐요.">
+<meta name="theme-color" content="#070913">
+<meta property="og:title" content="고양이 도사 · 사주팔자 무료 풀이">
+<meta property="og:description" content="보라 후드를 쓴 고양이 도사가 당신의 여덟 글자를 읽어요. 연애·재물·건강·꿈해몽까지 무료.">
+<meta property="og:image" content="assets/img_01.webp">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/icon_spirit_cat.webp">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<div class="sky" aria-hidden="true"></div>
+
+<div class="container">
+
+  <!-- ── 인사 ───────────────────────────────────────────── -->
+  <header class="hero">
+    <div class="master-badge">무료 사주 · 여덟 글자 도사</div>
+    <h1>고양이 도사</h1>
+    <p class="hero-sub">여덟 글자로 읽는 당신의 결</p>
+    <div class="hero-cat">
+      <img src="assets/img_01.webp" alt="보라 후드를 쓴 고양이 도사가 다섯 기운을 손에 올리고 있는 그림" width="600" height="600">
+    </div>
+    <div class="say">
+      <p id="hero-line">어서 와라냥. 네가 태어난 그 순간을 종이에 옮겨 적어볼 테니, 숨 한 번 고르고 아래에 적어줘.</p>
+    </div>
+    <button type="button" class="voice-btn" id="voice-btn" aria-label="고양이 도사 목소리 듣기">
+      <span class="vb-ico">🔊</span><span id="voice-label">도사 목소리</span>
+    </button>
+  </header>
+
+  <!-- ── 생년월일시 입력 ───────────────────────────────────── -->
+  <section class="card" id="input-box">
+    <div class="card-head">
+      <span class="step-dot">1</span>
+      <div>
+        <h2>태어난 때를 알려줘</h2>
+        <p class="hint">태어난 시각을 모르면 ‘모름’을 골라도 돼요. 세 글자만으로도 충분히 읽어요.</p>
+      </div>
+    </div>
+
+    <div class="saved-bar" id="saved-bar" hidden>
+      <p id="saved-text">지난번에 본 사주가 남아 있어요.</p>
+      <button type="button" class="btn-mini" id="saved-open">이어보기</button>
+    </div>
+
+    <form id="birth-form" autocomplete="off">
+      <div class="field-row">
+        <div class="field">
+          <label for="bname">이름 <span class="opt">(안 써도 됨)</span></label>
+          <input type="text" id="bname" name="name" placeholder="예: 지유" maxlength="20">
+        </div>
+        <div class="field">
+          <label>성별</label>
+          <div class="seg" role="radiogroup" aria-label="성별">
+            <button type="button" class="seg-btn on" data-gender="f" role="radio" aria-checked="true">여성</button>
+            <button type="button" class="seg-btn" data-gender="m" role="radio" aria-checked="false">남성</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>달력</label>
+        <div class="seg seg-wide" role="radiogroup" aria-label="양력 음력">
+          <button type="button" class="seg-btn on" data-cal="solar" role="radio" aria-checked="true">양력</button>
+          <button type="button" class="seg-btn" data-cal="lunar" role="radio" aria-checked="false">음력</button>
+        </div>
+        <label class="check" id="leap-wrap" hidden>
+          <input type="checkbox" id="bleap"> 윤달이에요
+        </label>
+        <p class="hint">한국에서 쓰는 달력은 양력이 기본이에요. 음력 생일이면 ‘음력’을 골라줘.</p>
+      </div>
+
+      <div class="field">
+        <label for="byear">생년월일</label>
+        <div class="date-row">
+          <select id="byear" aria-label="태어난 해"></select>
+          <select id="bmonth" aria-label="태어난 달"></select>
+          <select id="bday" aria-label="태어난 날"></select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>태어난 시각 <span class="opt">(모르면 ‘모름’)</span></label>
+        <div class="time-row">
+          <select id="bampm" aria-label="오전 오후">
+            <option value="AM">오전</option>
+            <option value="PM">오후</option>
+          </select>
+          <select id="bhour" aria-label="시"></select>
+          <select id="bmin" aria-label="분"></select>
+          <button type="button" class="btn-ghost" id="unknown-hour">모름</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="bcity">태어난 곳</label>
+        <select id="bcity"></select>
+        <p class="hint">태어난 지역의 경도로 시각을 살짝 보정해요. 실제 해가 뜨고 지는 시간에 맞추는 것뿐이라, 몰라도 크게 달라지지 않아요.</p>
+      </div>
+
+      <label class="check">
+        <input type="checkbox" id="btrue" checked> 진태양시로 보정하기 <span class="opt">(권장)</span>
+      </label>
+
+      <button type="submit" class="btn-main" id="go-btn">
+        <span>사주 보기</span>
+        <span class="btn-cat">🐾</span>
+      </button>
+
+      <p class="under-btn">결제 없어요. 광고도 없어요. 그냥 봐요.</p>
+    </form>
+  </section>
+
+  <!-- ── 결과 ─────────────────────────────────────────────── -->
+  <main id="result" hidden>
+
+    <!-- 여덟 글자 -->
+    <section class="card" id="chart-card">
+      <div class="card-head">
+        <span class="step-dot">2</span>
+        <div>
+          <h2 id="chart-title">당신의 여덟 글자</h2>
+          <p class="hint" id="chart-meta">—</p>
+        </div>
+      </div>
+      <div class="pillar-grid" id="pillar-grid" role="table" aria-label="사주팔자 표"></div>
+      <p class="chart-note" id="chart-note"></p>
+    </section>
+
+    <!-- 한 줄 요약 -->
+    <section class="card" id="sum-card">
+      <div class="say say-inline">
+        <img src="assets/icon_spirit_cat.webp" alt="" class="say-avatar">
+        <p id="sum-line">—</p>
+      </div>
+      <h3 class="mini-title">오행의 형편</h3>
+      <div class="elements" id="elements"></div>
+      <p class="chart-note" id="elements-note"></p>
+    </section>
+
+    <!-- 6장 -->
+    <section class="chapters" id="chapters" aria-label="여섯 장 풀이"></section>
+
+    <!-- 다른 문들 -->
+    <section class="card" id="tools-card">
+      <div class="card-head">
+        <span class="step-dot">3</span>
+        <div>
+          <h2>다른 문도 열려 있어</h2>
+          <p class="hint">전부 무료예요. 궁금한 문을 눌러봐.</p>
+        </div>
+      </div>
+      <div class="tool-grid" id="tool-grid"></div>
+    </section>
+
+    <details class="chapter" id="gloss-card">
+      <summary><span class="ch-num">註</span><span class="ch-titles"><h3>어려운 말 풀이</h3><p>사주에서 자주 나오는 말들</p></span><span class="ch-arrow">▾</span></summary>
+      <div class="ch-body"><dl class="kv" id="gloss-list"></dl></div>
+    </details>
+  </main>
+
+  <!-- ── 도구 패널들 ──────────────────────────────────────── -->
+  <section class="panel" id="panel-love" hidden></section>
+  <section class="panel" id="panel-wealth" hidden></section>
+  <section class="panel" id="panel-health" hidden></section>
+  <section class="panel" id="panel-year2027" hidden></section>
+  <section class="panel" id="panel-compat" hidden></section>
+  <section class="panel" id="panel-dream" hidden></section>
+
+  <footer>
+    <p class="foot-line">고양이 도사 · 여덟 글자 풀이</p>
+    <p class="foot-small">사주는 정해진 운명이 아니라 타고난 결의 지도예요. 재미로, 그리고 나를 알아가는 데 써주세요. 의료·법률·투자 판단은 전문가와 함께.</p>
+  </footer>
+</div>
+
+<!-- ── 고양이 채팅 도크 ───────────────────────────────────── -->
+<div class="dock" id="dock">
+  <div class="dock-log" id="dock-log" aria-live="polite"></div>
+  <div class="dock-tools">
+    <div class="dock-chips" id="dock-chips"></div>
+    <button type="button" class="dock-mini" id="dock-mini" aria-label="대화 접기">접기</button>
+  </div>
+  <form class="dock-bar" id="dock-form" autocomplete="off">
+    <img src="assets/icon_spirit_cat.webp" alt="" class="dock-avatar">
+    <input type="text" id="dock-input" placeholder="고양이 도사에게 물어보기" maxlength="120" aria-label="고양이 도사에게 질문하기">
+    <button type="submit" class="dock-send" aria-label="보내기">↑</button>
+  </form>
+</div>
+
+<button type="button" class="dock-open" id="dock-open" aria-label="고양이 도사 부르기" hidden>
+  <img src="assets/icon_spirit_cat.webp" alt="">
+</button>
+
+<script src="assets/lunar.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
