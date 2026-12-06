@@ -2166,19 +2166,19 @@ const DM_PROFILES = {
 };
 
 const GYEOK_NAMES = {
-  "zhengguan": { en: "The Reliable One", hanja: "正官格", desc: "Authority you earn by being reliable. This chart builds its life inside systems — rank, duty, procedure — and reputation is the asset that pays for everything else." },
-  "qisha": { en: "The Crisis Runner", hanja: "七殺格", desc: "Pressure you are built to run toward. This chart handles what everyone else avoids, and its authority is proved in the moment rather than granted by a title." },
-  "zhengcai": { en: "The Steady Earner", hanja: "正財格", desc: "Steady money, built on purpose. This chart trusts one channel, one ledger, and a slow compounding most people abandon too early." },
-  "piancai": { en: "The Deal Maker", hanja: "偏財格", desc: "Money in motion. This chart reads price, timing and opportunity at speed, and runs several ventures where most people run one." },
-  "shangguan": { en: "The Straight Talker", hanja: "傷官格", desc: "The eye that finds the flaw, and the talent to fix it. This chart will not accept the official version if a better one can be built." },
-  "shishen": { en: "The Maker", hanja: "食神格", desc: "Appetite, craft and ease. This chart produces generously — food, art, hospitality, good work — and usually enjoys itself while it does." },
-  "zhengyin": { en: "The Scholar", hanja: "正印格", desc: "Legitimacy through knowledge. This chart absorbs what a culture knows and becomes the person others consult before they act." },
-  "pianyin": { en: "The Outsider Mind", hanja: "偏印格", desc: "The unconventional mind. This chart learns sideways, distrusts the official version, and works best alone with a problem nobody else has solved." },
-  "jianlu": { en: "The Own-Name Builder", hanja: "建祿格", desc: "Your own name on the door. This chart stands on its own ground, with nothing between the work and the reward." },
-  "bijian": { en: "Established Lu", hanja: "建祿格", desc: "Your own name on the door. This chart stands on its own ground, with nothing between the work and the reward." },
-  "yangren": { en: "The All-In Competitor", hanja: "陽刃格", desc: "All-or-nothing drive. This chart competes at a level most people cannot hold, and wins by being the one who refuses to stop." },
-  "yuejie": { en: "Monthly Rival", hanja: "月劫格", desc: "Shared ground, fought over. This chart is strong among equals and always aware of who else wants what it has." },
-  "jiecai": { en: "Monthly Rival", hanja: "月劫格", desc: "Shared ground, fought over. This chart is strong among equals and always aware of who else wants what it has." }
+  "zhengguan": { en: "The Reliable One", hanja: "正官格", ko: "믿음으로 세운 권위형", desc: "Authority you earn by being reliable. This chart builds its life inside systems — rank, duty, procedure — and reputation is the asset that pays for everything else." },
+  "qisha": { en: "The Crisis Runner", hanja: "七殺格", ko: "위기 출동형", desc: "Pressure you are built to run toward. This chart handles what everyone else avoids, and its authority is proved in the moment rather than granted by a title." },
+  "zhengcai": { en: "The Steady Earner", hanja: "正財格", ko: "꾸준한 수입형", desc: "Steady money, built on purpose. This chart trusts one channel, one ledger, and a slow compounding most people abandon too early." },
+  "piancai": { en: "The Deal Maker", hanja: "偏財格", ko: "판을 읽는 딜러형", desc: "Money in motion. This chart reads price, timing and opportunity at speed, and runs several ventures where most people run one." },
+  "shangguan": { en: "The Straight Talker", hanja: "傷官格", ko: "팩폭 감별형", desc: "The eye that finds the flaw, and the talent to fix it. This chart will not accept the official version if a better one can be built." },
+  "shishen": { en: "The Maker", hanja: "食神格", ko: "만드는 사람", desc: "Appetite, craft and ease. This chart produces generously — food, art, hospitality, good work — and usually enjoys itself while it does." },
+  "zhengyin": { en: "The Scholar", hanja: "正印格", ko: "학자형", desc: "Legitimacy through knowledge. This chart absorbs what a culture knows and becomes the person others consult before they act." },
+  "pianyin": { en: "The Outsider Mind", hanja: "偏印格", ko: "비주류 천재형", desc: "The unconventional mind. This chart learns sideways, distrusts the official version, and works best alone with a problem nobody else has solved." },
+  "jianlu": { en: "The Own-Name Builder", hanja: "建祿格", ko: "내 이름으로 짓는 사람", desc: "Your own name on the door. This chart stands on its own ground, with nothing between the work and the reward." },
+  "bijian": { en: "Established Lu", hanja: "建祿格", ko: "내 이름으로 짓는 사람", desc: "Your own name on the door. This chart stands on its own ground, with nothing between the work and the reward." },
+  "yangren": { en: "The All-In Competitor", hanja: "陽刃格", ko: "올인 경쟁형", desc: "All-or-nothing drive. This chart competes at a level most people cannot hold, and wins by being the one who refuses to stop." },
+  "yuejie": { en: "Monthly Rival", hanja: "月劫格", ko: "동료 경쟁형", desc: "Shared ground, fought over. This chart is strong among equals and always aware of who else wants what it has." },
+  "jiecai": { en: "Monthly Rival", hanja: "月劫格", ko: "동료 경쟁형", desc: "Shared ground, fought over. This chart is strong among equals and always aware of who else wants what it has." }
 };
 
 // ===== display sanitizer: traditional forms, then plain English instead of hanja =====
@@ -2514,14 +2514,19 @@ function updateVolumeCards() {
   const nHits = rels && rels.hits ? rels.hits.length : 0;
 
   const ELKO = { Wood: "목", Fire: "화", Earth: "토", Metal: "금", Water: "수" };
+  const BRKO = { "子": "쥐", "丑": "소", "寅": "호랑이", "卯": "토끼", "辰": "용", "巳": "뱀", "午": "말", "未": "양", "申": "원숭이", "酉": "닭", "戌": "개", "亥": "돼지" };
+  const gKo = g.ko || g.en;
   const HZ = { Wood: "木", Fire: "火", Earth: "土", Metal: "金", Water: "水" };
   const elK = e => (ELKO[e] || e) + "(" + (HZ[e] || e) + ")";
-  const branchKo = z => z + "(" + (BR_EN[z] || z) + ")";
+  const branchKo = z => (BRKO[z] || "") + "(" + z + ")";
   const starKo = stars.map(function (s2) {
-    return s2.replace("Commanding Chief", "괴강(魁罡)").replace("Canopy Star", "화개(華蓋)").replace("Noble Star", "천을귀인(天乙貴人)").replace(/\s+/g, " ").trim();
-  });
+    if (s2.indexOf("魁罡") >= 0) return "괴강(魁罡)";
+    if (s2.indexOf("華蓋") >= 0) return "화개(華蓋)";
+    if (s2.indexOf("天乙貴人") >= 0) return "천을귀인(天乙貴人)";
+    return "";
+  }).filter(Boolean);
 
-  setV("dyn-card-1-desc", "일간 <strong>" + dm + "</strong> " + elK(dmElem) + " · " + g.en + " (" + g.hanja + ") · " + elK(dom[0]) + " " + dom[1] + "%로 가장 강함" + (starKo.length ? " · " + starKo.join(" · ") : "") + ".");
+  setV("dyn-card-1-desc", "일간 <strong>" + dm + "</strong> " + elK(dmElem) + " · " + gKo + " (" + g.hanja + ") · " + elK(dom[0]) + " " + dom[1] + "%로 가장 강함" + (starKo.length ? " · " + starKo.join(" · ") : "") + ".");
   setV("dyn-card-1-sub", "핵심 엔진 · 일간 " + dm + " " + elK(dmElem));
 
   setV("dyn-card-2-desc", cd
@@ -2529,7 +2534,7 @@ function updateVolumeCards() {
     : "십 년 대운과 2026–2031년 흐름을 일간 " + dm + "에 견줘 채점했습니다.");
   setV("dyn-card-2-sub", cd ? (cd.gz + " 대운 · 연도별 가이드") : "대운 · 연도별 가이드");
 
-  setV("dyn-card-3-desc", g.en + "을 돈으로 읽으면 — 재성 " + elK(wealthEl) + " " + (pcts[wealthEl] || 0) + "%, 식상 " + elK(outputEl) + " " + (pcts[outputEl] || 0) + "%, 관성 " + elK(officerEl) + " " + (pcts[officerEl] || 0) + "%, 균형을 잡는 오행은 " + elK(yongElem) + ".");
+  setV("dyn-card-3-desc", gKo + "을 돈으로 읽으면 — 재성 " + elK(wealthEl) + " " + (pcts[wealthEl] || 0) + "%, 식상 " + elK(outputEl) + " " + (pcts[outputEl] || 0) + "%, 관성 " + elK(officerEl) + " " + (pcts[officerEl] || 0) + "%, 균형을 잡는 오행은 " + elK(yongElem) + ".");
   setV("dyn-card-3-sub", elK(wealthEl) + " 재물 · " + elK(yongElem) + " 처방");
 
   setV("dyn-card-4-desc", "배우자궁은 <strong>" + branchKo(P.day.zhi) + "</strong>" + describeDayMonthRelation(P) + ". 상대의 기질, 가족 경계, 마찰이 터지는 달까지 여기서 갈립니다.");
@@ -4276,13 +4281,8 @@ function getDynamicChapters() {
     const mVal = document.getElementById('bmonth')?.value || "8";
     const dVal = document.getElementById('bday')?.value || "2";
     const noTime = document.getElementById('no-time-check')?.checked || false;
-    let solH = 10, solM = 51;
-    const solDisp = document.getElementById('solar-display')?.innerText;
-    if (solDisp && solDisp.includes(':') && !solDisp.includes('--')) {
-      const parts = solDisp.split(':');
-      solH = parseInt(parts[0], 10) || 10;
-      solM = parseInt(parts[1], 10) || 51;
-    }
+    const solHM = fpTrueSolarHM();
+    const solH = solHM.h, solM = solHM.m;
     runSajuFreeCalculations(yVal, mVal, dVal, solH, solM, noTime);
   }
 
@@ -47443,14 +47443,18 @@ function fprvFloatJump() {
               const d = adj.delta;
               const tm = ((hh * 60 + parseInt(miEl.value, 10) + d) % 1440 + 1440) % 1440;
               const sh = Math.floor(tm / 60), sm = Math.floor(tm % 60);
-              const zhi = ['자(子)', '축(丑)', '인(寅)', '묘(卯)', '진(辰)', '사(巳)', '오(午)', '미(未)', '신(申)', '유(酉)', '술(戌)', '해(亥)'][sh === 23 ? 0 : Math.floor((sh + 1) / 2)];
+              const zhi = ['자(子)시', '축(丑)시', '인(寅)시', '묘(卯)시', '진(辰)시', '사(巳)시', '오(午)시', '미(未)시', '신(申)시', '유(酉)시', '술(戌)시', '해(亥)시'][sh === 23 ? 0 : Math.floor((sh + 1) / 2)];
               extra = ' · 보정 ' + (d > 0 ? '+' : '−') + Math.abs(d).toFixed(1) + '분 → 태양시 ' +
-                (sh < 10 ? '0' : '') + sh + ':' + (sm < 10 ? '0' : '') + sm + ' · ' + zhi + '시';
+                (sh < 10 ? '0' : '') + sh + ':' + (sm < 10 ? '0' : '') + sm + ' · ' + zhi;
             }
           }
         } catch (e) { /* hint only */ }
         el.style.color = '#86efac';
-        el.innerHTML = '\u2713 <strong>' + name + '</strong> · ' + c.tz + ' · 동경 ' +
+        const tzKo = { 'Asia/Seoul': '아시아/서울', 'Asia/Tokyo': '아시아/도쿄', 'Asia/Shanghai': '아시아/상하이',
+          'Asia/Taipei': '아시아/타이베이', 'Asia/Bangkok': '아시아/방콕', 'Asia/Singapore': '아시아/싱가포르',
+          'Asia/Hong_Kong': '아시아/홍콩', 'Europe/London': '유럽/런던', 'Europe/Paris': '유럽/파리',
+          'America/New_York': '미국/뉴욕', 'America/Los_Angeles': '미국/로스앤젤레스' };
+        el.innerHTML = '\u2713 <strong>' + name + '</strong> · ' + (tzKo[c.tz] || c.tz) + ' · 동경 ' +
           Math.abs(c.lon).toFixed(2) + '\u00b0' + (c.lon >= 0 ? 'E' : 'W') +
           ' \u2014 진태양시 자동 보정' + extra;
       } else if (typed && String(typed).trim()) {
@@ -47639,6 +47643,29 @@ function fprvFloatJump() {
       return adj ? adj.delta : 0;
     }
 
+    /* 진태양시를 폼 값에서 직접 다시 계산한다 (화면의 solar-display 요소에
+       기대지 않는다 — 그 요소가 없으면 시주가 틀어진다) */
+    function fpTrueSolarHM() {
+      const hEl = document.getElementById('bhour');
+      const miEl = document.getElementById('bmin');
+      const amEl = document.getElementById('bampm');
+      if (!hEl || !miEl || !amEl) return { h: 12, m: 0 };
+      let hh = parseInt(hEl.value, 10) % 12;
+      if (amEl.value === 'PM') hh += 12;
+      const mi = parseInt(miEl.value, 10) || 0;
+      const y = parseInt((document.getElementById('byear') || {}).value, 10) || 1983;
+      const mo = parseInt((document.getElementById('bmonth') || {}).value, 10) || 8;
+      const d = parseInt((document.getElementById('bday') || {}).value, 10) || 2;
+      let delta = 0;
+      try {
+        const adj = cityDeltaFor(y, mo, d, hh, mi);
+        if (adj && isFinite(adj.delta)) delta = adj.delta;
+      } catch (e) { }
+      let t = (hh * 60 + mi + delta) % 1440;
+      if (t < 0) t += 1440;
+      return { h: Math.floor(t / 60) % 24, m: Math.floor(t % 60) };
+    }
+
     function updateSolarTime() {
       const hEl = document.getElementById('bhour')?.value;
       const mEl = document.getElementById('bmin')?.value;
@@ -47731,12 +47758,12 @@ function fprvFloatJump() {
       updateSolarTime();
 
       const steps = [
-        "CALIBRATING ASTRONOMICAL TRUE SOLAR TIME...",
-        "CALIBRATING GLOBAL LONGITUDE & EQUATION OF TIME...",
-        "EVALUATING TRUE HOUR PILLAR FORMULA (五鼠遁)...",
-        "MAPPING TEN GODS, BRANCH RELATIONS & SEASONAL BALANCE...",
-        "CALCULATING YOUR FOUR PILLARS & FIVE ELEMENTS...",
-        "OPENING YOUR IN-DEPTH 6-CHAPTER READING..."
+        "진태양시 맞추는 중...",
+        "경도와 균시차 계산하는 중...",
+        "진짜 시주 뽑는 중 (오서둔)...",
+        "십신·지지 관계·계절 균형 읽는 중...",
+        "네 기둥과 오행 계산하는 중...",
+        "깊은 여섯 장 리딩 여는 중..."
       ];
       let i = 0;
       const timer = setInterval(() => {
@@ -47765,13 +47792,8 @@ function fprvFloatJump() {
           // DYNAMIC FREE TOOLS UPDATE (All 5 Discovery Tools via Lunar JS)
           try {
             const noTime = document.getElementById('no-time-check')?.checked || false;
-            let solH = 12, solM = 0;
-            const solDisp = document.getElementById('solar-display')?.innerText;
-            if (solDisp && solDisp.includes(':') && !solDisp.includes('--')) {
-              const parts = solDisp.split(':');
-              solH = parseInt(parts[0], 10) || 12;
-              solM = parseInt(parts[1], 10) || 0;
-            }
+            const solHM = fpTrueSolarHM();
+    const solH = solHM.h, solM = solHM.m;
             runSajuFreeCalculations(yVal, mVal, dVal, solH, solM, noTime);
           } catch(err) {
             console.error("Error in runSajuFreeCalculations:", err);
@@ -47788,13 +47810,8 @@ function fprvFloatJump() {
           // DYNAMIC FREE TOOLS UPDATE (All 5 Discovery Tools via Lunar JS)
           try {
             const noTime = document.getElementById('no-time-check')?.checked || false;
-            let solH = 12, solM = 0;
-            const solDisp = document.getElementById('solar-display')?.innerText;
-            if (solDisp && solDisp.includes(':') && !solDisp.includes('--')) {
-              const parts = solDisp.split(':');
-              solH = parseInt(parts[0], 10) || 12;
-              solM = parseInt(parts[1], 10) || 0;
-            }
+            const solHM = fpTrueSolarHM();
+    const solH = solHM.h, solM = solHM.m;
             runSajuFreeCalculations(yVal, mVal, dVal, solH, solM, noTime);
           } catch(err) {
             console.error("Error in runSajuFreeCalculations:", err);
@@ -49085,7 +49102,7 @@ function fillDemoData() {
       const F = fpFacts(C);
       const g = C.gyeokInfo || {};
       const cd = C.currentDaYun || null;
-      const gEn = g.en || FPK('your structure', '격국');
+      const gEn = g.ko || g.en || FPK('your structure', '격국');
       const dayL = fpBranchTag(F.dayZhi), monL = fpBranchTag(F.monthZhi);
       const hot = (typeof FP_CLIMATE !== 'undefined' && FP_CLIMATE[F.monthZhi]) ? !!FP_CLIMATE[F.monthZhi].hot : false;
       const strong = F.strength === 'strong', weak = F.strength === 'weak';
