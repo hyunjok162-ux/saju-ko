@@ -2247,9 +2247,9 @@ function plainText(s) {
 }
 
 function tradifyTree(root) {
-  /* 한국어판: 한자를 로마자 영어로 바꾸고 괄호 병기를 지우는 처리는 영어 독자를 위한 것이라
-     한국어 화면에서는 오히려 글자를 망친다(偏財 → Side Money, (戌) 삭제). 건너뛴다. */
-  if (window.__KO_FREE || document.documentElement.lang === 'ko') return;
+  /* 한국어판: 간체→정체 변환만 하고, 한자를 영어 용어로 바꾸고 괄호 병기를 지우는
+     plainText 처리는 건너뛴다 (偏財 → Side Money, (戌) 삭제로 화면이 망가진다). */
+  const KO = !!(window.__KO_FREE || document.documentElement.lang === 'ko');
   try {
     const host = root || document.body;
     if (!host) return;
@@ -2263,7 +2263,7 @@ function tradifyTree(root) {
       if (!v) return;
       let w = v;
       if (/正财|七杀|劫财|伤官|偏财|绝/.test(w)) w = tradifyText(w);
-      if (/[\u4e00-\u9fff]/.test(w)) w = plainText(w);
+      if (!KO && /[\u4e00-\u9fff]/.test(w)) w = plainText(w);
       if (w !== v) n.nodeValue = w;
     });
   } catch (e) { /* non-critical */ }
@@ -2529,7 +2529,7 @@ function updateVolumeCards() {
     return "";
   }).filter(Boolean);
 
-  setV("dyn-card-1-desc", "일간 <strong>" + (STEM_KO[dm] || dm) + "</strong> " + elK(dmElem) + " · " + gKo + " (" + g.hanja + ") · " + elK(dom[0]) + " " + dom[1] + "%로 가장 강함" + (starKo.length ? " · " + starKo.join(" · ") : "") + ".");
+  setV("dyn-card-1-desc", "일간 <strong>" + (STEM_KO[dm] || dm) + "</strong> · " + gKo + " (" + g.hanja + ") · " + elK(dom[0]) + " " + dom[1] + "%로 가장 강함" + (starKo.length ? " · " + starKo.join(" · ") : "") + ".");
   setV("dyn-card-1-sub", "핵심 엔진 · 일간 " + (STEM_KO[dm] || dm));
 
   setV("dyn-card-2-desc", cd
@@ -2704,7 +2704,7 @@ async function submitWaitlist(ev) {
 
 const STEM_KO = {"甲":"갑목(甲木)","乙":"을목(乙木)","丙":"병화(丙火)","丁":"정화(丁火)","戊":"무토(戊土)","己":"기토(己土)","庚":"경금(庚金)","辛":"신금(辛金)","壬":"임수(壬水)","癸":"계수(癸水)"};
 const BRANCH_KO = {"子":"쥐","丑":"소","寅":"호랑이","卯":"토끼","辰":"용","巳":"뱀","午":"말","未":"양","申":"원숭이","酉":"닭","戌":"개","亥":"돼지"};
-const ROLE_KO = {"Companion":"비견","Twin":"비견","Rival":"겁재","Easy Talent":"식신","Sharp Tongue":"상관","Side Money":"편재","Earned Money":"정재","Pressure":"편관","Duty":"정관","Odd Talent":"편인","Support":"정인","Seven Killings":"편관","Direct Officer":"정관"};
+const ROLE_KO = {"比肩":"비견","劫財":"겁재","劫财":"겁재","食神":"식신","傷官":"상관","伤官":"상관","偏財":"편재","偏财":"편재","正財":"정재","正财":"정재","七殺":"편관","七杀":"편관","正官":"정관","偏印":"편인","正印":"정인","Companion":"비견","Twin":"비견","Rival":"겁재","Easy Talent":"식신","Sharp Tongue":"상관","Side Money":"편재","Earned Money":"정재","Pressure":"편관","Duty":"정관","Odd Talent":"편인","Support":"정인","Seven Killings":"편관","Direct Officer":"정관"};
 const roleKo = v => { const t = String(v == null ? '' : v).replace(/\([^)]*\)/g, '').trim(); return ROLE_KO[t] || v || ''; };
 const gzKo = (gan, zhi) => (STEM_KO[gan] || gan) + ' · ' + (BRANCH_KO[zhi] || zhi);
 const GEN_EL_OF = e => ({Wood:'Fire', Fire:'Earth', Earth:'Metal', Metal:'Water', Water:'Wood'}[e] || 'Fire');
