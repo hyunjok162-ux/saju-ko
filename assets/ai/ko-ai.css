@@ -1,0 +1,160 @@
+/* ==========================================================================
+   한국어판 · AI 팩폭 해석 레이어 (ko-ai.js)
+   --------------------------------------------------------------------------
+   네 명식으로 매번 새로 쓴 한국어 해석이 들어가는 자리.
+   · .koai        해석 카드 (제목 줄 + 본문 + 각주)
+   · .koai-sk     불러오는 동안의 스켈레톤
+   · .koai-err    실패했을 때 조용한 안내 (아래 계산 내용은 그대로 보인다)
+   색은 사이트의 기존 팔레트(먹색 바탕 + 금색 포인트)를 그대로 쓴다.
+   ========================================================================== */
+
+.koai {
+  margin: 14px 0 16px;
+  padding: 15px 15px 12px;
+  border: 1px solid rgba(251, 191, 36, 0.34);
+  border-radius: 14px;
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(251, 191, 36, 0.10), transparent 60%),
+    linear-gradient(180deg, #161a2e 0%, #101425 100%);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.koai-h {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.koai-k {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+  color: #fbbf24;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.koai-k b { color: #fff; }
+.koai-re {
+  flex: 0 0 auto;
+  font: inherit;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #cbd5e1;
+  background: rgba(148, 163, 184, 0.14);
+  border: 1px solid rgba(148, 163, 184, 0.34);
+  border-radius: 999px;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+.koai-re:hover { color: #fff; border-color: rgba(251, 191, 36, 0.55); }
+.koai-re[disabled] { opacity: 0.45; cursor: default; }
+
+.koai-b { font-size: 14px; line-height: 1.95; color: #e8edf7; letter-spacing: -0.1px; }
+.koai-b p { margin: 0 0 12px; }
+.koai-b p:last-child { margin-bottom: 4px; }
+.koai-b strong { color: #fff; font-weight: 800; }
+.koai-b em { color: #fbbf24; font-style: normal; font-weight: 800; }
+.koai-b ul { margin: 0 0 12px; padding: 0; list-style: none; }
+.koai-b li {
+  position: relative;
+  padding-left: 13px;
+  margin-bottom: 6px;
+  color: #dbe3f0;
+}
+.koai-b li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.78em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #fbbf24;
+  opacity: 0.8;
+}
+
+.koai-n {
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px dashed rgba(148, 163, 184, 0.24);
+  font-size: 10px;
+  line-height: 1.6;
+  color: #8290a8;
+}
+.koai-n a { color: #a9b6cc; }
+
+/* ---- loading --------------------------------------------------------- */
+.koai-wait {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fbbf24;
+}
+.koai-wait i {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: #fbbf24;
+  animation: koaiPulse 1.05s ease-in-out infinite;
+}
+@keyframes koaiPulse {
+  0%, 100% { opacity: 0.25; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1); }
+}
+.koai-sk { display: block; }
+.koai-sk span {
+  display: block;
+  height: 11px;
+  margin: 0 0 10px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, rgba(148, 163, 184, 0.10) 0%, rgba(148, 163, 184, 0.26) 42%, rgba(148, 163, 184, 0.10) 78%);
+  background-size: 220% 100%;
+  animation: koaiShimmer 1.5s linear infinite;
+}
+.koai-sk span:nth-child(2) { width: 96%; }
+.koai-sk span:nth-child(3) { width: 90%; }
+.koai-sk span:nth-child(4) { width: 68%; margin-bottom: 2px; }
+@keyframes koaiShimmer {
+  0% { background-position: 120% 0; }
+  100% { background-position: -60% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .koai-wait i, .koai-sk span { animation: none !important; }
+}
+
+/* ---- failure --------------------------------------------------------- */
+.koai-err { font-size: 12.5px; line-height: 1.7; color: #b6c2d6; }
+.koai-err b { color: #fbbf24; }
+
+/* ---- the legacy body, folded under the AI reading -------------------- */
+.fp-koai-fold {
+  margin: 4px 0 14px;
+  border: 1px dashed rgba(148, 163, 184, 0.28);
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.5);
+}
+.fp-koai-fold > summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 10px 13px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #9fb0c9;
+  letter-spacing: 0.2px;
+}
+.fp-koai-fold > summary::-webkit-details-marker { display: none; }
+.fp-koai-fold > summary::before { content: "▸ "; color: #fbbf24; }
+.fp-koai-fold[open] > summary::before { content: "▾ "; }
+.fp-koai-fold > summary:hover { color: #e2e8f0; }
+.fp-koai-fold > .fp-koai-fold-in { padding: 2px 12px 12px; }
+
+/* ---- the dock ------------------------------------------------------------------- */
+.fp-mb .koai-dock-n {
+  margin-top: 7px;
+  font-size: 10px;
+  color: #8290a8;
+}
