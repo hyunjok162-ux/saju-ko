@@ -2699,6 +2699,11 @@ async function submitWaitlist(ev) {
   return false;
 }
 
+const STEM_KO = {"甲":"갑목(甲木)","乙":"을목(乙木)","丙":"병화(丙火)","丁":"정화(丁火)","戊":"무토(戊土)","己":"기토(己土)","庚":"경금(庚金)","辛":"신금(辛金)","壬":"임수(壬水)","癸":"계수(癸水)"};
+const BRANCH_KO = {"子":"쥐","丑":"소","寅":"호랑이","卯":"토끼","辰":"용","巳":"뱀","午":"말","未":"양","申":"원숭이","酉":"닭","戌":"개","亥":"돼지"};
+const ROLE_KO = {"Companion":"비견","Rival":"겁재","Easy Talent":"식신","Sharp Tongue":"상관","Side Money":"편재","Earned Money":"정재","Pressure":"편관","Duty":"정관","Odd Talent":"편인","Support":"정인"};
+const roleKo = v => ROLE_KO[v] || v;
+const gzKo = (gan, zhi) => (STEM_KO[gan] || gan) + ' · ' + (BRANCH_KO[zhi] || zhi);
 const GEN_EL_OF = e => ({Wood:'Fire', Fire:'Earth', Earth:'Metal', Metal:'Water', Water:'Wood'}[e] || 'Fire');
 function runSajuFreeCalculations(y, m, d, h, mi, noTime) {
   y = parseInt(y, 10);
@@ -2837,13 +2842,13 @@ function runSajuFreeCalculations(y, m, d, h, mi, noTime) {
   try {
     const tableHeaderEl = document.getElementById("hours-table-header");
     if (tableHeaderEl) {
-      tableHeaderEl.innerText = `Calculated Hour Pillar (for ${dm} core element)`;
+      tableHeaderEl.innerText = `일간 ${(STEM_KO[dm] || dm)} 기준 시주`;
     }
     const tableBodyEl = document.getElementById("hours-table-body");
     if (tableBodyEl) {
       const STEMS_LIST = ["甲", "乙", "丙", "丁", "戊", "己", "庚", "辛", "壬", "癸"];
       const BRANCHES_LIST = ["子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥"];
-      const BRANCH_NAMES_LIST = ["Rat (子)", "Ox (丑)", "Tiger (寅)", "Rabbit (卯)", "Dragon (辰)", "Snake (巳)", "Horse (午)", "Goat (未)", "Monkey (申)", "Rooster (酉)", "Dog (戌)", "Boar (亥)"];
+      const BRANCH_NAMES_LIST = ["쥐(子)", "소(丑)", "호랑이(寅)", "토끼(卯)", "용(辰)", "뱀(巳)", "말(午)", "양(未)", "원숭이(申)", "닭(酉)", "개(戌)", "돼지(亥)"];
       const RANGES_LIST = ["23:00 – 01:00", "01:00 – 03:00", "03:00 – 05:00", "05:00 – 07:00", "07:00 – 09:00", "09:00 – 11:00", "11:00 – 13:00", "13:00 – 15:00", "15:00 – 17:00", "17:00 – 19:00", "19:00 – 21:00", "21:00 – 23:00"];
       const START_STEM_MAP = { "甲": 0, "己": 0, "乙": 2, "庚": 2, "丙": 4, "辛": 4, "丁": 6, "壬": 6, "戊": 8, "癸": 8 };
       const startIdx = (typeof START_STEM_MAP[dm] !== "undefined") ? START_STEM_MAP[dm] : 0;
@@ -2855,7 +2860,7 @@ function runSajuFreeCalculations(y, m, d, h, mi, noTime) {
         const b = BRANCHES_LIST[i];
         const isCur = (!noTime && b === curHourBranch);
         const rowStyle = isCur ? "background: rgba(245, 158, 11, 0.18); font-weight: bold; color: var(--gold);" : "";
-        newRows += `<tr style="${rowStyle}"><td>${BRANCH_NAMES_LIST[i]}</td><td>${RANGES_LIST[i]}</td><td>${s}${b} (${STEM_NAMES_EN[s]||s} ${BRANCH_NAMES_EN[b]||b})</td></tr>`;
+        newRows += `<tr style="${rowStyle}"><td>${BRANCH_NAMES_LIST[i]}</td><td>${RANGES_LIST[i]}</td><td>${s}${b} · ${(STEM_KO[s] || s)} ${(BRANCH_KO[b] || b)}</td></tr>`;
       }
       tableBodyEl.innerHTML = newRows;
     }
@@ -2869,35 +2874,35 @@ function runSajuFreeCalculations(y, m, d, h, mi, noTime) {
   // matches THIS chart instead of a fixed table entry.
   let yongStr = "", heeStr = "";
   if (dm === "乙") {
-    yongStr = "Water (壬·癸 Resource / 滋潤 用神)";
-    heeStr  = "Wood (甲·乙 Companion / 幫身 喜神)";
+    yongStr = "수(水) · 임수·계수 정인 / 윤택하게 하는 용신";
+    heeStr  = "목(木) · 갑목·을목 비견 / 몸을 돕는 희신";
   } else if (dm === "丁") {
-    yongStr = "Wood (甲·乙 Resource / 窮通寶鑑 調候用神)";
-    heeStr  = "Water (壬·癸 Power / 潤土·水火既濟 喜神)";
+    yongStr = "목(木) · 갑목·을목 정인 / 궁통보감 조후용신";
+    heeStr  = "수(水) · 임수·계수 편관 / 토를 적시는 희신";
   } else if (dm === "戊") {
-    yongStr = "Fire (丙·丁 Resource / 印星生土 用神)";
-    heeStr  = "Earth (戊·己 Companion / 幫身 喜神)";
+    yongStr = "화(火) · 병화·정화 정인 / 토를 낳는 용신";
+    heeStr  = "토(土) · 무토·기토 비견 / 몸을 돕는 희신";
   } else if (dm === "己") {
-    yongStr = "Fire (丙·丁 Resource / 傷官佩印 用神)";
-    heeStr  = "Earth (戊·己 Companion / 幫身 喜神)";
+    yongStr = "화(火) · 병화·정화 정인 / 상관을 누르는 용신";
+    heeStr  = "토(土) · 무토·기토 비견 / 몸을 돕는 희신";
   } else if (dm === "庚") {
-    yongStr = "Fire (丙·丁 Power / 窮通寶鑑 丁火鍛金 用神)";
-    heeStr  = "Wood (甲·乙 Wealth / 財生官 喜神)";
+    yongStr = "화(火) · 병화·정화 편관 / 정화로 쇠를 단련하는 용신";
+    heeStr  = "목(木) · 갑목·을목 편재 / 재가 관을 낳는 희신";
   } else if (dm === "辛") {
-    yongStr = "Water (壬·癸 Output / 淘洗珠玉 傷官 用神)";
-    heeStr  = "Wood (甲·乙 Wealth / 財星 喜神)";
+    yongStr = "수(水) · 임수·계수 상관 / 구슬을 씻는 용신";
+    heeStr  = "목(木) · 갑목·을목 편재 / 재성 희신";
   } else if (dm === "壬") {
-    yongStr = "Metal · your reset button";
-    heeStr  = "Water · your backup fuel";
+    yongStr = "금(金) · 네 보충 오행";
+    heeStr  = "수(水) · 네 비상 연료";
   } else if (dm === "癸") {
-    yongStr = "Metal (庚·辛 Resource / 印星 用神)";
+    yongStr = "금(金) · 경금·신금 정인 / 인성 용신";
     heeStr  = "Water · your backup fuel";
   } else if (dm === "甲") {
-    yongStr = "Water (壬·癸 Resource / 水生木 用神)";
-    heeStr  = "Wood (甲·乙 Companion / 幫身 喜神)";
+    yongStr = "수(水) · 임수·계수 정인 / 물이 나무를 낳는 용신";
+    heeStr  = "목(木) · 갑목·을목 비견 / 몸을 돕는 희신";
   } else if (dm === "丙") {
-    yongStr = "Wood (甲·乙 Resource / 木生火 用神)";
-    heeStr  = "Fire (丙·丁 Companion / 助身 喜神)";
+    yongStr = "목(木) · 갑목·을목 정인 / 나무가 불을 낳는 용신";
+    heeStr  = "화(火) · 병화·정화 비견 / 몸을 돕는 희신";
   } else {
     if (supportPct < 48) {
       yongStr = `${resElem} (Resource / 印星 用神)`;
@@ -2936,22 +2941,22 @@ function runSajuFreeCalculations(y, m, d, h, mi, noTime) {
 
   // 5. Update All 4 Pillars Table Cells (stems, branches, 12 life stages)
   const pSub = document.querySelector('.pillar-table')?.previousElementSibling?.querySelector('span');
-  if (pSub) pSub.innerText = `Calculated from your birth element — ${dmProfile.name}`;
+  if (pSub) pSub.innerText = `일간 ${(STEM_KO[dm] || dm)}${dmProfile && dmProfile.name ? '' : ''} 기준으로 계산`;
 
-  setHtml('tbl-y-stem', `${P.year.s_en}<span class="hanja-sub">${P.year.gan} · ${P.year.tg_s}</span>`);
-  setHtml('tbl-y-branch', `${P.year.b_en}<span class="hanja-sub">${P.year.zhi} · ${P.year.tg_z[0]||''}</span>`);
+  setHtml('tbl-y-stem', `${STEM_KO[P.year.gan] || P.year.s_en}<span class="hanja-sub">${roleKo(P.year.tg_s)}</span>`);
+  setHtml('tbl-y-branch', `${(BRANCH_KO[P.year.zhi]||P.year.b_en)}<span class="hanja-sub">${P.year.zhi} · ${roleKo(P.year.tg_z[0]||'')}</span>`);
   setHtml('tbl-y-stage', `<span class="life-stage-badge">${P.year.stage}</span>`);
 
-  setHtml('tbl-m-stem', `${P.month.s_en}<span class="hanja-sub">${P.month.gan} · ${P.month.tg_s}</span>`);
-  setHtml('tbl-m-branch', `${P.month.b_en}<span class="hanja-sub">${P.month.zhi} · ${P.month.tg_z[0]||''}</span>`);
+  setHtml('tbl-m-stem', `${STEM_KO[P.month.gan] || P.month.s_en}<span class="hanja-sub">${roleKo(P.month.tg_s)}</span>`);
+  setHtml('tbl-m-branch', `${(BRANCH_KO[P.month.zhi]||P.month.b_en)}<span class="hanja-sub">${P.month.zhi} · ${roleKo(P.month.tg_z[0]||'')}</span>`);
   setHtml('tbl-m-stage', `<span class="life-stage-badge">${P.month.stage}</span>`);
 
-  setHtml('tbl-d-stem', `${P.day.s_en}<span class="hanja-sub">${P.day.gan} · You</span>`);
-  setHtml('tbl-d-branch', `${P.day.b_en}<span class="hanja-sub">${P.day.zhi} · ${P.day.tg_z[0]||''}</span>`);
+  setHtml('tbl-d-stem', `${STEM_KO[P.day.gan] || P.day.s_en}<span class="hanja-sub">나 · 일간</span>`);
+  setHtml('tbl-d-branch', `${(BRANCH_KO[P.day.zhi]||P.day.b_en)}<span class="hanja-sub">${P.day.zhi} · ${roleKo(P.day.tg_z[0]||'')}</span>`);
   setHtml('tbl-d-stage', `<span class="life-stage-badge" style="color: var(--gold); border: 1px solid var(--border-gold);">${P.day.stage}</span>`);
 
-  setHtml('tbl-h-stem', noTime ? `—<span class="hanja-sub">3-Pillars Mode</span>` : `${P.time.s_en}<span class="hanja-sub">${P.time.gan} · ${P.time.tg_s}</span>`);
-  setHtml('tbl-h-branch', noTime ? `—<span class="hanja-sub">Hour Excluded</span>` : `${P.time.b_en}<span class="hanja-sub">${P.time.zhi} · ${(P.time.tg_z[0]||'')}</span>`);
+  setHtml('tbl-h-stem', noTime ? `—<span class="hanja-sub">세 기둥 모드</span>` : `${STEM_KO[P.time.gan] || P.time.s_en}<span class="hanja-sub">${roleKo(P.time.tg_s)}</span>`);
+  setHtml('tbl-h-branch', noTime ? `—<span class="hanja-sub">시주 제외</span>` : `${(BRANCH_KO[P.time.zhi]||P.time.b_en)}<span class="hanja-sub">${P.time.zhi} · ${(P.time.tg_z[0]||'')}</span>`);
   setHtml('tbl-h-stage', noTime ? `<span class="life-stage-badge">—</span>` : `<span class="life-stage-badge">${P.time.stage}</span>`);
 
   // 6. Update 5-Elements Progress Bars with DYNAMIC roles Labels based on core element
@@ -6718,19 +6723,19 @@ body.fp-panel-dream #fp-dream-card { display: block !important; }
         <details id="adv-details" style="margin-top: 10px; background: rgba(0,0,0,0.28); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;">
           <summary style="font-size: 11.5px; font-weight: 800; color: var(--gold); cursor: pointer;">⏱ Advanced: solar time &amp; exact coordinates (optional)</summary>
           <div style="margin-top: 8px;">
-            <p style="font-size: 10.5px; color: #94a3b8; line-height: 1.55; margin: 0 0 8px;">Your clock and the sun are not quite the same time — the gap is at most about sixteen minutes, and we adjust for it. You can ignore this box; it is here for anyone who wants to see the working.</p>
+            <p style="font-size: 10.5px; color: #94a3b8; line-height: 1.55; margin: 0 0 8px;">네 시계와 해는 같은 시간이 아니다. 경도 차이(서울은 약 −32분)에 균시차(±16분)까지 더해 보정한다. 이 칸은 무시해도 된다. 계산 과정을 보고 싶은 사람을 위한 것이다.</p>
             <div class="live-solar-box" id="solar-preview-box">
               <div class="lsb-title">
-                <span>🌐 Solar time check</span>
+                <span>🌐 진태양시 확인</span>
                 <span id="solar-delta" style="color: var(--cyan);">-- min</span>
               </div>
-              <div>Clock on your record: <strong id="clock-display" class="lsb-val">-- : --</strong> ➔ Sun time: <strong id="solar-display" style="color: var(--gold);">-- : --</strong></div>
-              <div>Hour block: <strong id="hour-pillar-name" class="lsb-val">-- : -- (enter a birth time)</strong></div>
-              <div class="hours-collapsible" onclick="toggleHoursTable()">▼ Show all 12 hour blocks</div>
+              <div>기록된 시계 시각: <strong id="clock-display" class="lsb-val">-- : --</strong> ➔ 태양시: <strong id="solar-display" style="color: var(--gold);">-- : --</strong></div>
+              <div>시진: <strong id="hour-pillar-name" class="lsb-val">-- : --</strong></div>
+              <div class="hours-collapsible" onclick="toggleHoursTable()">▼ 열두 시진 전부 보기</div>
               
               <table class="hours-table" id="hours-table">
                 <thead>
-                  <tr><th>Animal hour</th><th>Sun time</th><th id="hours-table-header">Your hour pillar</th></tr>
+                  <tr><th>동물 시진</th><th>태양시</th><th id="hours-table-header">네 시주</th></tr>
                 </thead>
                 <tbody id="hours-table-body">
                   <tr><td>Rat hour (子)</td><td>23:00 – 01:00</td><td class="hour-stem-cell">—</td></tr>
