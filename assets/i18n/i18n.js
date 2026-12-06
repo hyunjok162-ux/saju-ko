@@ -33,9 +33,9 @@
 (function () {
   "use strict";
 
-  var V = "20261206a";
-  /* ko.fourpillarsbazi.com is a Korean-only site: one language, no switcher. */
+  var V = "20261203d";
   var LANGS = [
+    { code: "en", label: "EN", name: "English", html: "en" },
     { code: "ko", label: "한국어", name: "한국어", html: "ko" }
   ];
   var CODES = LANGS.map(function (l) { return l.code; });
@@ -64,9 +64,26 @@
   function hasLetters(s) { return /[A-Za-z]/.test(s); }
 
   /* ---------------------------------------------------------------- detection */
-  /* One language. A shared ?lang=… link, a stale localStorage choice or an
-     English browser locale all resolve to Korean. */
-  function detect() { return "ko"; }
+  function detect() {
+    try {
+      var q = new URLSearchParams(location.search).get("lang");
+      if (q) {
+        q = q.toLowerCase().replace("_", "-").slice(0, 2);
+        if (isCode(q)) return q;
+      }
+    } catch (e) { /* no URL API */ }
+    try {
+      var saved = localStorage.getItem(STORE_KEY);
+      if (saved && isCode(saved)) return saved;
+    } catch (e) { /* private mode */ }
+    var list = navigator.languages || [navigator.language || "en"];
+    for (var i = 0; i < list.length; i++) {
+      var l = String(list[i] || "").toLowerCase();
+      if (l.indexOf("ko") === 0) return "ko";      // ko, ko-KR, ko-kp
+      if (l.indexOf("en") === 0) return "en";
+    }
+    return "en";
+  }
 
   /* ------------------------------------------------------------- dictionary */
   function isEmailOrUrl(s) {
@@ -646,10 +663,10 @@
     api.getLang = function () { return current; };
     api.translate = function () { applyAll(); };
     api.counts = counts;
+    buildSwitcher();
     startObserver();
-    setLang(detect(), true).then(function () {
-      document.documentElement.setAttribute("data-fp-lang-ready", "ko");
-    });
+    var initial = detect();
+    if (initial !== "en") setLang(initial, true);
   }
 
   window.FP_I18N = api;

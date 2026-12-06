@@ -1,0 +1,18 @@
+/* 한국어판 · 무료 에디션 스타일 보정 */
+html.ko-pending body { opacity: 0 !important; }
+html.ko-pending body.ko-ready { opacity: 1 !important; transition: opacity .18s ease; }
+
+/* 결제·잠금 흔적은 어떤 경로로 그려져도 남기지 않는다 */
+#fp-buy-bar, #paid-top, #paid-shelf, .paid-shelf, #fp27-locked-panel, .fp27-unlock,
+.fh-lock, .fp-read-lock, .fp-conv-lock, .fpv-lock, .fpv-gate, .is-lock,
+#fp-voice-btn, .fp-voice, #owner-banner, #paid-banner,
+.fp-hm-tag.price, .fp-strike-reg, .fp27-price, .pt-price, .fpv-launch-strip,
+body.fp-barb::after { display: none !important; }
+body.fp-barb { padding-bottom: 0 !important; }
+
+/* 잠금 안내 문구가 남아도 읽기 흐름을 막지 않게 */
+.fp-chat-bub.is-gold.is-lock { display: none !important; }
+
+/* 한국어 줄바꿈·자간 보정 */
+body { word-break: keep-all; }
+.fp-hm-name, .fp-hm-line, .fp-chat-bub, .pt-title, h1, h2, h3 { word-break: keep-all; }
