@@ -1020,7 +1020,7 @@
     var saved = loadSaved();
     if (saved) {
       $("#saved-bar").hidden = false;
-      $("#saved-text").textContent = (saved.name ? saved.name + "님 · " : "") + saved.year + "년 " + saved.month + "월 " + saved.day + "일 생 사주";
+      $("#saved-text").textContent = (saved.name ? saved.name + "님 · " : "") + saved.y + "년 " + saved.m + "월 " + saved.d + "일 생 사주";
       $("#saved-open").addEventListener("click", function () {
         restoreInput(saved);
         $("#birth-form").dispatchEvent(new Event("submit", { cancelable: true }));
