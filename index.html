@@ -49026,6 +49026,10 @@ function fillDemoData() {
        template below reads unchanged, and always returns the English text. */
     function FPK(en, ko) { return (window.__KO_FREE || document.documentElement.lang === 'ko') ? (ko || en) : en; }
 
+    /* 천간·지지의 한국어 이름 (한자만 넘어오는 곳에서 쓴다) */
+    const FP_STEM_KO = { '甲': '갑', '乙': '을', '丙': '병', '丁': '정', '戊': '무', '己': '기', '庚': '경', '辛': '신', '壬': '임', '癸': '계' };
+    const FP_ANIMAL_KO = { '子': '쥐', '丑': '소', '寅': '호랑이', '卯': '토끼', '辰': '용', '巳': '뱀', '午': '말', '未': '양', '申': '원숭이', '酉': '닭', '戌': '개', '亥': '돼지' };
+
     function fpElemMeta(e) {
       const m = {
         Wood:  { col: 'var(--emerald)', ko: '목', hz: '木' },
@@ -49084,11 +49088,11 @@ function fillDemoData() {
       const dayP = (P.day && P.day.gan && P.day.zhi) ? (P.day.gan + P.day.zhi) : '';
       const hot = (typeof FP_CLIMATE !== 'undefined' && FP_CLIMATE[F.monthZhi]) ? !!FP_CLIMATE[F.monthZhi].hot : false;
 
-      const line1 = '<strong>' + F.dm + (stemEn ? ' ' + stemEn : '') + '</strong> · ' +
-        (gyeok.en ? gyeok.en : '—') + (gyeok.hanja ? ' ' + fpTagHj(gyeok.hanja) : '') +
+      const line1 = '<strong>' + FPK(F.dm + (stemEn ? ' ' + stemEn : ''), (FP_STEM_KO[F.dm] || F.dm) + fpElemMeta(F.dmEl).ko) + '</strong> · ' +
+        FPK(gyeok.en || '—', gyeok.ko || '—') + (gyeok.hanja ? ' ' + fpTagHj(gyeok.hanja) : '') +
         '<br>' + FPK('responsibility arrives before the title does.', '직함보다 책임이 먼저 옵니다.');
       const line2 = strengthTxt + ' ' + fpTagHj(F.strength === 'strong' ? '身强' : (F.strength === 'weak' ? '身弱' : '中和')) +
-        ' · ' + FPK('support', '지원') + ' <strong>' + F.support + '%</strong> (' + F.dmEl + ' ' + (F.pcts[F.dmEl] || 0) + '% + ' + F.resEl + ' ' + (F.pcts[F.resEl] || 0) + '%)' +
+        ' · ' + FPK('support', '지원') + ' <strong>' + F.support + '%</strong> (' + FPK(F.dmEl + ' ' + (F.pcts[F.dmEl] || 0) + '% + ' + F.resEl + ' ' + (F.pcts[F.resEl] || 0) + '%', fpElemMeta(F.dmEl).ko + ' ' + (F.pcts[F.dmEl] || 0) + '% + ' + fpElemMeta(F.resEl).ko + ' ' + (F.pcts[F.resEl] || 0) + '%') + ')' +
         ' · ' + FPK('remedy', '보충') + ' <strong>' + FPK(F.yong, fpElemMeta(F.yong).ko) + ' ' + (F.pcts[F.yong] || 0) + '%</strong>';
       const line3 = cd
         ? '<strong>' + cd.gz + '</strong> ' + FPK('decade', '대운') + ' (' + cd.sYear + '–' + cd.eYear + ', ' + FPK('ages', '나이') + ' ' + cd.sAge + '–' + cd.eAge + ')' +
@@ -49146,7 +49150,7 @@ function fillDemoData() {
       if (n === 1) {
         return fpTldrBox([
           FPK('Your core element is <strong>' + F.dm + ' ' + ((typeof STEM_NAMES_EN !== 'undefined' && STEM_NAMES_EN[F.dm]) || F.dmEl) + '</strong> on a <strong>' + gEn + '</strong> — built to carry responsibility first, and thanked for it later.',
-              '일간은 <strong>' + F.dm + ' ' + fpElemMeta(F.dmEl).ko + '</strong>, 격국은 <strong>' + gEn + '</strong> — 책임을 먼저 지고 인정은 나중에 받는 흐름입니다.'),
+              '일간은 <strong>' + (FP_STEM_KO[F.dm] || F.dm) + fpElemMeta(F.dmEl).ko + '</strong>, 격국은 <strong>' + gEn + '</strong> — 책임을 먼저 지고 인정은 나중에 받는 흐름입니다.'),
           FPK((weak ? 'The self is light' : (strong ? 'The self is strong' : 'The self is balanced')) + ' (' + F.support + '% support), so ' +
               (weak ? 'credentials, mentors and written terms help you more than willpower does.' : (strong ? 'the risk is over-reach, so a written limit helps you more than ambition does.' : 'what decides your year is the terms you agree to, not the effort you make.')),
               (weak ? '신약' : (strong ? '신강' : '중화')) + ' (지원 ' + F.support + '%)입니다. ' +
@@ -49180,7 +49184,7 @@ function fillDemoData() {
       if (n === 4) {
         return fpTldrBox([
           FPK('Spouse seat is <strong>' + F.dayZhi + ' (' + ((typeof BR_EN !== 'undefined' && BR_EN[F.dayZhi]) || '') + ')</strong>: you want someone steady and principled, a little stricter than you are.',
-              '배우자궁은 <strong>' + F.dayZhi + ' ' + ((typeof BR_EN !== 'undefined' && BR_EN[F.dayZhi]) || '') + '</strong>입니다. 당신보다 조금 더 단단하고 원칙적인 사람에게 끌립니다.'),
+              '배우자궁은 <strong>' + (FP_ANIMAL_KO[F.dayZhi] || F.dayZhi) + ' ' + fpTagHj(F.dayZhi) + '</strong>입니다. 당신보다 조금 더 단단하고 원칙적인 사람에게 끌립니다.'),
           FPK('The seat carries friction with other branches, so the same argument about time and duty returns — fix the procedure, not the feeling.',
               '궁에 마찰이 걸려 있어 시간과 의무를 둘러싼 같은 논쟁이 돌아옵니다. 감정이 아니라 절차를 고치세요.'),
           FPK('Commit in <strong>' + ((typeof FP_HE !== 'undefined' && (FP_HE.find(function (x) { return x.indexOf(F.dayZhi) >= 0; }) || '').replace(F.dayZhi, '')) || '—') + '</strong> months, avoid signing in <strong>' + ((typeof FP_CHONG !== 'undefined' && (FP_CHONG.find(function (x) { return x.indexOf(F.dayZhi) >= 0; }) || '').replace(F.dayZhi, '')) || '—') + '</strong> months, and keep one room that is only yours.',
@@ -49190,7 +49194,7 @@ function fillDemoData() {
       if (n === 5) {
         return fpTldrBox([
           FPK('You were born in the <strong>' + F.monthZhi + ' (' + ((typeof BR_EN !== 'undefined' && BR_EN[F.monthZhi]) || '') + ')</strong> month, and this chart runs ' + (hot ? 'hot' : 'cool') + ' — cooling and rhythm do more for you than effort does.',
-              '<strong>' + F.monthZhi + ' ' + ((typeof BR_EN !== 'undefined' && BR_EN[F.monthZhi]) || '') + '</strong>월에 태어났고 명식이 ' + (hot ? '뜨거운' : '서늘한') + ' 편입니다. 힘보다 식히고 리듬을 잡는 쪽이 더 듣습니다.'),
+              '<strong>' + (FP_ANIMAL_KO[F.monthZhi] || F.monthZhi) + ' ' + fpTagHj(F.monthZhi) + '</strong>월에 태어났고 명식이 ' + (hot ? '뜨거운' : '서늘한') + ' 편입니다. 힘보다 식히고 리듬을 잡는 쪽이 더 듣습니다.'),
           FPK('<strong>' + F.top[0] + ' overload</strong> presses ' + fpOrganWord(F.top[0]) + '; <strong>' + F.low[0] + ' deficit</strong> leaves its own system under-supported.',
               '<strong>' + fpElemMeta(F.top[0]).ko + ' 과다</strong>는 ' + fpOrganWord(F.top[0], true) + '를 혹사하고, <strong>' + fpElemMeta(F.low[0]).ko + ' 부족</strong>은 그 계통을 비워 둡니다.'),
           FPK('Four daily anchors: morning light before screens, the reset element on the plate twice, one hard decision before ' + (weak ? '13:00' : '15:00') + ', and the same bedtime every night.',
@@ -49223,7 +49227,7 @@ function fillDemoData() {
       const g = (C.gyeokInfo && C.gyeokInfo.en) ? C.gyeokInfo.en : FPK('your structure', '제 격국');
       /* chapter 1's closing line has to agree with the strength the chapter just proved */
       const dmWord = ((typeof STEM_NAMES_EN !== 'undefined' && STEM_NAMES_EN[F.dm]) || F.dmEl);
-      const dmKo = F.dm + ' ' + fpElemMeta(F.dmEl).ko;
+      const dmKo = (FP_STEM_KO[F.dm] || F.dm) + fpElemMeta(F.dmEl).ko;
       const ch1Landing = F.strength === 'strong'
         ? FPK('<strong>' + F.dm + ' ' + dmWord + '</strong> carries a <strong>' + F.support + '%</strong> support line: more supply than demand. You can hold a great deal, and the risk is holding it for the wrong people. Put one thing down on purpose.',
               '<strong>' + dmKo + '</strong>의 지원 <strong>' + F.support + '%</strong>는 수요보다 공급이 많은 명식입니다. 많은 것을 감당할 수 있고, 위험은 그것을 엉뚱한 사람을 위해 들고 있는 것입니다. 하나는 일부러 내려놓으세요.')
@@ -49331,12 +49335,12 @@ function fillDemoData() {
         4: modules[4].body, 5: modules[5].body, 6: ch6Timing, 7: ch6Calendar
       };
       const paneHead = {
-        1: [modules[1].tag, modules[1].title],
-        2: [modules[2].tag, modules[2].title],
-        3: [modules[3].tag, modules[3].title],
-        4: [modules[4].tag, modules[4].title],
-        5: [modules[5].tag, modules[5].title],
-        6: [modules[6].tag, modules[6].title],
+        1: [modules[1].tag, FPK(modules[1].title, "1장 · 너는 누구인가")],
+        2: [modules[2].tag, FPK(modules[2].title, "2장 · 대운과 앞으로 6년")],
+        3: [modules[3].tag, FPK(modules[3].title, "3장 · 돈과 직업")],
+        4: [modules[4].tag, FPK(modules[4].title, "4장 · 사랑과 관계")],
+        5: [modules[5].tag, FPK(modules[5].title, "5장 · 몸과 활력")],
+        6: [modules[6].tag, FPK(modules[6].title, "6장 · 시기와 길일")],
         7: ['🗓️ 365-DAY CALENDAR', FPK('Chapter 6 · Your 365-Day Auspicious Timing Selector', '6장 · 365일 길일 선택기')]
       };
 
