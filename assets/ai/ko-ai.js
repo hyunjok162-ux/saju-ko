@@ -40,7 +40,7 @@ window.FPKO_CFG = window.FPKO_CFG || {
   var REF = String(CFG.referrer || "").trim();
   var TIMEOUT = Number(CFG.timeout) || 90000;
 
-  var CACHE = "fpko_ai_v1_";
+  var CACHE = "fpko_ai_v2_";
   var KINDS = ["1", "2", "3", "4", "5", "6", "2027"];
 
   /* ---- 한국어 이름표 (계산 결과는 한자로 오므로 여기서만 옮긴다) -------- */
