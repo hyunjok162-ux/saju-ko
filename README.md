@@ -1,7 +1,8 @@
 # 고양이 도사 — 한국어 전용 사주 사이트
 
 `saju_work/gh_pages/`(현재 `fourpillarsbazi.com`, 영어)를 바탕으로 만든 **한국어 전용 · 전체 무료** 사주 사이트입니다.
-아직 GitHub에 올리지 않았습니다. 폴더째 배포하면 됩니다.
+
+**라이브**: https://ko.fourpillarsbazi.com/ — GitHub Pages(`hyunjok162-ux/saju-ko`, `main` 브랜치 루트), `CNAME` = `ko.fourpillarsbazi.com`, HTTPS 강제 켜짐.
 
 ```
 saju_ko_work/
@@ -43,6 +44,6 @@ LD_LIBRARY_PATH=/workspace/localbrowser/lib python3 saju_ko_work/test_ko.py
 
 ## 배포할 때
 
-1. `saju_ko_work/` 안의 파일을 그대로 새 저장소(또는 하위 경로)에 올리면 됩니다. 빌드 과정 없음.
-2. `CNAME`은 넣지 않았습니다 — 정해진 도메인이 있으면 추가하세요.
+1. `main` 브랜치에 푸시하면 GitHub Pages가 그대로 배포합니다(빌드 과정 없음).
+2. `CNAME` = `ko.fourpillarsbazi.com` (Netlify DNS에 `ko` → `hyunjok162-ux.github.io` CNAME).
 3. GA4를 붙일 거면 `index.html`의 `</body>` 앞에 태그를 넣고, 영어 사이트 속성(`G-7TG8FK14WP`)과 섞지 마세요.
