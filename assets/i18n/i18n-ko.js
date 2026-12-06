@@ -33,7 +33,7 @@
 (function () {
   "use strict";
 
-  var V = "20261207k";
+  var V = "20261207k2";
   var LANGS = [
     { code: "en", label: "EN", name: "English", html: "en" },
     { code: "ko", label: "한국어", name: "한국어", html: "ko" }
@@ -424,6 +424,11 @@
           var src = cands[i], tr = d[src];
           var srcNums = src.match(/\d+(?:[.,]\d+)?/g) || [];
           if (srcNums.length !== nums.length) continue;
+          /* 숫자는 자리까지 같아야 한다. 순서나 값이 하나라도 다르면 다른 명식의
+             문장을 끌어온 것이므로 건너뛴다 (점수가 뒤섞여 표시되던 원인). */
+          var sameNums = true;
+          for (var q0 = 0; q0 < nums.length; q0++) { if (srcNums[q0] !== nums[q0]) { sameNums = false; break; } }
+          if (!sameNums) continue;
           /* every source number must appear verbatim in the translation, or the
              substitution would leave the other row's numbers behind */
           var allPresent = true;
