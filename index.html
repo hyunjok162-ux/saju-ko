@@ -2290,12 +2290,12 @@ function tradifyTree(root) {
 
 // ===== Earthly Branch relation engine (沖 · 刑 · 破 · 害 · 合) =====
 const BR_EN = {"子":"Rat","丑":"Ox","寅":"Tiger","卯":"Rabbit","辰":"Dragon","巳":"Snake","午":"Horse","未":"Goat","申":"Monkey","酉":"Rooster","戌":"Dog","亥":"Boar"};
-const BR_POS_NAME = { year: "Year", month: "Month", day: "Day", hour: "Hour" };
+const BR_POS_NAME = { year: "연주", month: "월주", day: "일주", hour: "시주" };
 const BR_POS_DOMAIN = {
-  year: "ancestry, roots and early life",
-  month: "career, parents and public duty",
-  day: "yourself, marriage and private life",
-  hour: "later life, children and legacy"
+  year: "조상과 뿌리, 어린 시절",
+  month: "직업과 부모, 그리고 공적인 의무",
+  day: "너 자신과 배우자, 사생활",
+  hour: "뒷날의 삶과 자녀, 남기는 것"
 };
 const BR_MONTH_RANGE = {
   "子":"7 December – 4 January","丑":"5 January – 3 February","寅":"4 February – 5 March",
@@ -2311,16 +2311,16 @@ const RI_HAI = pairs("子未 丑午 寅巳 卯辰 申亥 酉戌");
 const RI_HE = pairs("子丑 寅亥 卯戌 辰酉 巳申 午未");
 const RI_TRINE = ["申子辰", "寅午戌", "巳酉丑", "亥卯未"];
 const REL_TYPE_INFO = {
-  chong:  { hanja: "\u6c96", en: "Sudden Shift",      sentence: "sudden shift",      classical: "Clash",          signal: "caution",
-            adv: "Two parts of your life pull in opposite directions, so change arrives as a sudden switch rather than a gradual turn. Keep buffer time and buffer money, avoid decisions taken in the first 48 hours of a surprise, and keep the two areas on separate calendars and separate budgets." },
-  xing:   { hanja: "\u5211", en: "Repeat Friction",   sentence: "repeat friction",   classical: "Punishment",     signal: "caution",
-            adv: "This is friction that repeats from inside a system: paperwork, rules, obligations and self-criticism. Put agreements in writing, read the clauses line by line, and expect the same issue to return in a slightly different form until a fixed procedure exists for it." },
-  po:     { hanja: "\u7834", en: "Weak Joint",        sentence: "weak joint",        classical: "Break",          signal: "caution",
-            adv: "A quiet crack in something that looks solid: a plan that seems settled gives way at a joint halfway through. Double-check every hand-off (a third party, a signature, a delivery), keep a backup, and confirm in writing what was agreed out loud." },
-  hai:    { hanja: "\u5bb3", en: "Hidden Drain",      sentence: "hidden drain",      classical: "Harm",           signal: "caution",
-            adv: "This is unspoken sensitivity rather than open conflict: the cost sits in what nobody says. Say the expectation out loud early, especially with the person or institution in that seat; small misunderstandings are the price of leaving it unsaid." },
-  selfxing:{ hanja: "\u81ea\u5211", en: "Overthinking Loop", sentence: "overthinking loop", classical: "Self-Punishment", signal: "caution",
-            adv: "The same animal twice turns the friction inward: perfectionism and self-criticism with no external target. Set the finish line before you start, and let one other person judge the work." }
+  chong:  { hanja: "\u6c96", en: "급변", sentence: "급변", classical: "충(沖)", signal: "caution",
+            adv: "네 삶의 두 부분이 반대로 당긴다. 변화는 서서히 오지 않고 스위치처럼 딱 바뀐다. 시간과 돈의 완충을 남겨두고, 뜻밖의 일이 터진 첫 48시간에는 결정하지 마라. 두 영역은 달력도 예산도 따로 써라." },
+  xing:   { hanja: "\u5211", en: "반복 마찰", sentence: "반복 마찰", classical: "형(刑)", signal: "caution",
+            adv: "시스템 안에서 되풀이되는 마찰이다. 서류, 규칙, 의무, 그리고 자기비판. 합의는 서면으로 남기고 조항을 한 줄씩 읽어라. 절차를 고정하지 않으면 같은 문제가 조금씩 다른 얼굴로 돌아온다." },
+  po:     { hanja: "\u7834", en: "약한 연결", sentence: "약한 연결", classical: "파(破)", signal: "caution",
+            adv: "단단해 보이는 것에 생기는 조용한 균열이다. 다 된 줄 알았던 계획이 중간 이음새에서 빠긋해진다. 넘겨주는 모든 단계(제3자, 서명, 배송)를 두 번 확인하고, 예비를 남기고, 입으로 정한 것은 서면으로 남겨라." },
+  hai:    { hanja: "\u5bb3", en: "숨은 소모", sentence: "숨은 소모", classical: "해(害)", signal: "caution",
+            adv: "드러난 싸움보다 말하지 않은 예민함이다. 비용은 아무도 말하지 않은 자리에 쌓인다. 기대는 먼저 소리 내어 말해라. 그 자리에 있는 사람이나 기관일수록 더 그렇다. 말하지 않은 대가로 작은 오해가 계속 온다." },
+  selfxing:{ hanja: "\u81ea\u5211", en: "생각 과부하", sentence: "생각 과부하", classical: "자형(自刑)", signal: "caution",
+            adv: "같은 동물이 두 번 겹쳐 마찰이 안으로 돈다. 조준할 바깥이 없는 완벽주의와 자기비판이다. 시작 전에 결승선을 정하고, 판정은 다른 사람 한 명에게 맡겨라." }
 };
 
 function analyzeBranchRelations(P, noTime) {
@@ -2360,8 +2360,9 @@ function analyzeBranchRelations(P, noTime) {
 }
 
 function relationLabel(h, P) {
-  return BR_POS_NAME[h.a] + " " + (BR_EN[zhiOfSafe(P, h.a)] || "") + " (" + zhiOfSafe(P, h.a) + ") \u2194 " +
-         BR_POS_NAME[h.b] + " " + (BR_EN[zhiOfSafe(P, h.b)] || "") + " (" + zhiOfSafe(P, h.b) + ")";
+  const ko = z => ((BRANCH_KO && BRANCH_KO[z]) ? BRANCH_KO[z] + "(" + z + ")" : z);
+  return BR_POS_NAME[h.a] + " " + ko(zhiOfSafe(P, h.a)) + " \u2194 " +
+         BR_POS_NAME[h.b] + " " + ko(zhiOfSafe(P, h.b));
 }
 function fpPlainRelText(s) {
   return String(s == null ? "" : s)
@@ -2388,8 +2389,8 @@ function renderFrictionCard(P, noTime) {
 
   /* one harmony in plain English: "Year \u2194 Day supportive bond" */
   const harmonyText = h => (h.a === "full")
-    ? (h.b.split("").map(z => BR_EN[z] || z).join("\u2013") + " supportive trine")
-    : (BR_POS_NAME[h.a] + " \u2194 " + BR_POS_NAME[h.b] + " supportive bond");
+    ? (h.b.split("").map(z => (BRANCH_KO[z] || z)).join("\u2013") + " 삼합") 
+    : (BR_POS_NAME[h.a] + " \u2194 " + BR_POS_NAME[h.b] + " 합");
 
   if (!R.hits.length) {
     const zs = R.pos.map(p => p[1]);
@@ -2398,13 +2399,13 @@ function renderFrictionCard(P, noTime) {
     const clashBranch = clashOfDay.replace(dz, "");
     let watch = "";
     if (clashBranch) {
-      watch = "The one window to keep an eye on is the " + (BR_EN[clashBranch] || "") + " (" + clashBranch + ") month and year, roughly " + (BR_MONTH_RANGE[clashBranch] || "") + ", when an outside branch forms a sudden-shift pair with your Day seat.";
+      watch = "딱 하나 조심할 창이 있다. " + (BRANCH_KO[clashBranch] || "") + "(" + clashBranch + ")월과 해, 대략 " + BR_MONTH_RANGE[clashBranch] + " 무렵이다. 바깥 지지가 네 일주와 급변 짝을 이룬다.";
     }
-    titleEl.innerHTML = "<span>\ud83d\udfe2</span> No Watch-out Patterns \u2014 Your Branches Actually Agree & What To Do About It";
-    bodyEl.innerHTML = '<div class="fp-signal-key"><span class="fp-sig good">\ud83d\udfe2 Your edge</span> <strong>Supportive flow</strong> \u2014 nothing inside your chart works against itself, so the pressure you feel comes from timing and other people, not from your own structure.</div>' +
-      "Your branches (" + zs.join(" \u00b7 ") + ") carry no sudden shift, repeat friction, weak joint or hidden drain between them.<br>" +
-      (R.harmonies.length ? '<span class="fp-sig good">\ud83d\udfe2 Your edge</span> <strong>Supportive bonds:</strong> ' + R.harmonies.map(harmonyText).join(" \u00b7 ") + " \u2014 these are alliance channels. Use them on purpose for partnerships, hiring and long-term commitments.<br>" : "") +
-      "<strong>What to do:</strong> Keep the disciplines that a quiet chart still needs: written agreements, one calendar for work and family, and a monthly review of commitments you did not choose. " + watch;
+    titleEl.innerHTML = "<span>\ud83d\udfe2</span> 걸리는 패턴 없음 — 네 지지들이 실제로 합을 이룬다 & 그래서 뭘 하면 되나";
+    bodyEl.innerHTML = '<div class="fp-signal-key"><span class="fp-sig good">\ud83d\udfe2 네 강점</span> <strong>지지가 서로 밀어준다</strong> \u2014 명식 안에서 서로 부딪히는 자리가 없다. 네가 느끼는 압박은 때와 사람에게서 오는 것이지, 네 구조에서 오는 게 아니다.</div>' +
+      "네 지지(" + zs.join(" \u00b7 ") + ") 사이에는 급변도, 반복 마찰도, 약한 연결도, 숨은 소모도 없다.<br>" +
+      (R.harmonies.length ? '<span class="fp-sig good">\ud83d\udfe2 네 강점</span> <strong>합이 되는 자리:</strong> ' + R.harmonies.map(harmonyText).join(" \u00b7 ") + " \u2014 동맹 통로다. 동업, 채용, 장기 약속에 일부러 써라.<br>" : "") +
+      "<strong>그래도 지킬 것:</strong> 조용한 명식에도 기본은 필요하다. 서면 합의, 일과 가족의 달력 하나, 스스로 고르지 않은 약속을 한 달에 한 번 점검하는 것. " + watch;
     return;
   }
 
@@ -2418,58 +2419,58 @@ function renderFrictionCard(P, noTime) {
     if (!seen[key]) { seen[key] = { za: za, zb: zb, types: [info] }; clusters.push(seen[key]); }
     else if (seen[key].types.indexOf(info) < 0) seen[key].types.push(info);
   });
-  const parts = clusters.map(c => (BR_EN[c.za] || c.za) + "\u2013" + (BR_EN[c.zb] || c.zb) + " " + c.types.map(t => t.sentence).join(" \u00b7 "));
-  if (R.triple) parts.push(R.triple.split("").map(z => BR_EN[z] || z).join("\u2013") + " triple repeat friction");
-  titleEl.innerHTML = '<span>\u26a0\ufe0f</span> Where It Grinds \u2014 ' + parts.join(" \u00b7 ") + ' <span>&amp; What To Do About It</span>';
+  const parts = clusters.map(c => (BRANCH_KO[c.za] || c.za) + "\u2013" + (BRANCH_KO[c.zb] || c.zb) + " " + c.types.map(t => t.sentence).join(" \u00b7 "));
+  if (R.triple) parts.push(R.triple.split("").map(z => BRANCH_KO[z] || z).join("\u2013") + " 삼형 반복");
+  titleEl.innerHTML = '<span>\u26a0\ufe0f</span> 어디서 걸리나 \u2014 ' + parts.join(" \u00b7 ") + ' <span>&amp; 그래서 어떻게 할 건가</span>';
 
   const kinds = order.filter(k => kindSet[k]);
   const warnNames = kinds.map(k => REL_TYPE_INFO[k].en);
-  const goodNames = R.harmonies.map(h => (h.a === "full") ? "supportive trine" : "supportive bond").filter((v, i, a) => a.indexOf(v) === i);
+  const goodNames = R.harmonies.map(h => (h.a === "full") ? "삼합" : "합").filter((v, i, a) => a.indexOf(v) === i);
 
   /* The head is what a free reader sees: name the two signals before the
      chart-specific diagnosis, so no pattern is just a scary word. */
   let headHtml = '<div class="fp-signal-key">' +
-      '<span class="fp-sig warn">\u26a0\ufe0f Watch-out</span> <strong>' + warnNames.join(" \u00b7 ") + '</strong> \u2014 friction to plan around, not a verdict.<br>' +
-      (goodNames.length ? '<span class="fp-sig good">\ud83d\udfe2 Your edge</span> <strong>' + goodNames.join(" \u00b7 ") + '</strong> \u2014 support to lean on when you act.' : '') +
+      '<span class="fp-sig warn">\u26a0\ufe0f 주의</span> <strong>' + warnNames.join(" \u00b7 ") + '</strong> \u2014 미리 대비할 마찰이고, 판결이 아니다.<br>' +
+      (goodNames.length ? '<span class="fp-sig good">\ud83d\udfe2 네 강점</span> <strong>' + goodNames.join(" \u00b7 ") + '</strong> \u2014 움직일 때 기댈 힘.' : '') +
     '</div>' +
-    "<strong>Where it catches on you:</strong> " + FP_CAT.gears(R.hits.map(h => h.type)) + "<!--FP_CUT-->";
+    "<strong>네게 걸리는 자리:</strong> " + FP_CAT.gears(R.hits.map(h => h.type)) + "<!--FP_CUT-->";
 
   /* Body, grouped by relation, each one carrying its signal */
-  let lines = "<br><strong>What to watch out for — and what to do:</strong>";
+  let lines = "<br><strong>무엇을 조심하고, 무엇을 할 것인가:</strong>";
   R.hits.forEach(h => {
     const info = REL_TYPE_INFO[h.type];
     const onDay = (BR_POS_NAME[h.a].toLowerCase() === "day" || BR_POS_NAME[h.b].toLowerCase() === "day");
     lines += '<div class="fp-rel-line">' +
-      '<div class="fp-rel-head"><span class="fp-sig warn">\u26a0\ufe0f Watch-out</span> ' + info.en +
-        '<span class="fp-rel-sub">' + relationLabel(h, P) + " \u00b7 classical name: " + info.classical + '</span></div>' +
+      '<div class="fp-rel-head"><span class="fp-sig warn">\u26a0\ufe0f 주의</span> ' + info.en +
+        '<span class="fp-rel-sub">' + relationLabel(h, P) + " \u00b7 고전 이름: " + info.classical + '</span></div>' +
       '<div class="fp-rel-body">' +
-        (onDay ? "This one sits on your own seat, so it touches " + BR_POS_DOMAIN.day + " directly. " : "It links " + BR_POS_DOMAIN[h.a] + " with " + BR_POS_DOMAIN[h.b] + ". ") +
+        (onDay ? "이 자리가 네 일주에 바로 앉아 있어서 " + BR_POS_DOMAIN.day + "에 곧장 닿는다. " : BR_POS_DOMAIN[h.a] + "와 " + BR_POS_DOMAIN[h.b] + "를 잇는다. ") +
         info.adv + '</div></div>';
   });
   if (R.triple) {
     lines += '<div class="fp-rel-line">' +
-      '<div class="fp-rel-head"><span class="fp-sig warn">\u26a0\ufe0f Watch-out</span> Full repeat friction' +
-        '<span class="fp-rel-sub">' + R.triple.split("").map(z => BR_EN[z] || z).join("\u2013") + " \u00b7 all three branches of the classical triple punishment are present, which concentrates the pattern</span></div>" +
-      '<div class="fp-rel-body">Expect paperwork, obligations and family expectations to compound each other. Keep one documented procedure for anything that involves a signature, and do not let two obligations share a deadline.</div></div>';
+      '<div class="fp-rel-head"><span class="fp-sig warn">\u26a0\ufe0f 주의</span> 삼형 완성' +
+        '<span class="fp-rel-sub">' + R.triple.split("").map(z => BRANCH_KO[z] || z).join("\u2013") + " \u00b7 고전 삼형의 세 지지가 다 모였다. 패턴이 한곳에 몰린다.</span></div>" +
+      '<div class="fp-rel-body">서류, 의무, 가족의 기대가 서로를 키운다. 서명이 들어가는 일은 절차 하나로 통일하고, 두 의무가 같은 마감을 쓰지 않게 해라.</div></div>';
   }
   if (R.harmonies.length) {
     lines += '<div class="fp-rel-line good">' +
-      '<div class="fp-rel-head"><span class="fp-sig good">\ud83d\udfe2 Your edge</span> Supportive flow' +
+      '<div class="fp-rel-head"><span class="fp-sig good">\ud83d\udfe2 네 강점</span> 합이 되는 흐름' +
         '<span class="fp-rel-sub">' + R.harmonies.map(harmonyText).join(" \u00b7 ") + '</span></div>' +
-      '<div class="fp-rel-body">This is the part of the chart that works in your favor. When the harmony channel is active, use it: alliances close faster than arguments do. Put partnerships, hiring and long-term commitments on these channels on purpose.</div></div>';
+      '<div class="fp-rel-body">명식에서 네 편인 부분이다. 합의 통로가 열려 있을 때 써라. 동맹은 논쟁보다 빨리 닫힌다. 동업, 채용, 장기 약속을 일부러 이 통로에 얹어라.</div></div>';
   }
 
   const dz = P.day.zhi;
   const clashOfDay = RI_CHONG.find(p => p.indexOf(dz) >= 0) || "";
   const clashBranch = clashOfDay.replace(dz, "");
   const watch = clashBranch
-    ? "Expect the pattern to flare in " + (BR_EN[clashBranch] || "") + " (" + clashBranch + ") months and years, roughly " + (BR_MONTH_RANGE[clashBranch] || "") + "."
+    ? "이 패턴은 " + (BRANCH_KO[clashBranch] || "") + "(" + clashBranch + ")월과 해, 대략 " + BR_MONTH_RANGE[clashBranch] + "에 특히 거세진다."
     : "";
 
   bodyEl.innerHTML =
     headHtml +
-    "<br><strong>Where it shows up in daily reality:</strong>" + lines +
-    "<strong>Actionable defense:</strong> Treat friction as a design problem, not a personal failure. Write it down, name the owner of each obligation, and put a review date on it. " + watch;
+    "<br><strong>일상에서 어디에 나타나나:</strong>" + lines +
+    "<strong>실전 방어:</strong> 마찰을 성격 문제가 아니라 설계 문제로 다뤄라. 적어두고, 각 의무의 주인을 정하고, 점검일을 붙여라. " + watch;
 }
 
 // ===== Six-volume sales cards: dynamic after a chart is calculated =====
